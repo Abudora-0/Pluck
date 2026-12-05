@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pluck.Core/Pluck.Core.csproj" />
+    <Project Path="src/Pluck/Pluck.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pluck.Core.Tests/Pluck.Core.Tests.csproj" />
+    <Project Path="tests/Pluck.DialogTests/Pluck.DialogTests.csproj" />
+  </Folder>
+</Solution>

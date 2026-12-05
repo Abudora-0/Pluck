@@ -1,0 +1,8 @@
+bin/
+obj/
+publish/
+dist/
+site/downloads/
+.vs/
+.claude/
+*.user

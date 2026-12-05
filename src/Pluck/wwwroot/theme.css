@@ -1,0 +1,196 @@
+@font-face {
+  font-family: 'Gloock';
+  font-weight: 400;
+  font-display: block;
+  src: url('fonts/gloock.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 400 800;
+  font-display: block;
+  src: url('fonts/bricolage-grotesque.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-weight: 400 700;
+  font-display: block;
+  src: url('fonts/familjen-grotesk.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Spline Sans Mono';
+  font-weight: 400 600;
+  font-display: block;
+  src: url('fonts/spline-sans-mono.woff2') format('woff2');
+}
+
+:root {
+  --ground: #090a24;
+  --panel: #12144b;
+  --line: #24276b;
+  --line-2: #383c94;
+  --line-dash: #4b50ae;
+  --text: #ecebff;
+  --text-2: #cfcff5;
+  --muted: #a9ace0;
+  --muted-2: #8185cc;
+  --accent: #ffd84a;
+  --accent-ink: #3a2bd6;
+  --sel-bg: #ecebff;
+  --sel-text: #12144b;
+  --sel-muted: #55579a;
+  --sel-line: #8e90cc;
+  --sel-strong: #1e2060;
+  --inset: #0a0b2e;
+
+  --ui: 'Familjen Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Spline Sans Mono', Consolas, ui-monospace, monospace;
+
+  color-scheme: dark;
+  accent-color: var(--accent);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--ui);
+  user-select: none;
+}
+
+::selection {
+  background: var(--accent-ink);
+  color: var(--text);
+}
+
+.scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border: 3px solid var(--panel);
+  border-radius: 5px;
+}
+.scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-2);
+}
+
+button {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+kbd {
+  font: inherit;
+  padding: 1px 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--text-2);
+}
+
+.bar {
+  flex: none;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Gloock', Georgia, serif;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.context span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.context::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.foot {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.headline {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 34px;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}

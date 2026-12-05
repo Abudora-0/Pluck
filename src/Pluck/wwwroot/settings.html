@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Pluck settings</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header class="bar title-bar">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="6" y="9" width="28" height="8" rx="4" fill="#55579A"/>
+        <rect x="14" y="20" width="30" height="8" rx="4" fill="#FFD84A"/>
+        <rect x="6" y="31" width="22" height="8" rx="4" fill="#55579A"/>
+      </svg>
+      <span>Pluck</span>
+    </div>
+    <div class="title-side">
+      <div class="context"><span>Settings</span></div>
+      <button type="button" class="remove" id="close" aria-label="Close settings">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#A9ACE0" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="sections scroll">
+    <section>
+      <span class="number">01</span>
+      <div>
+        <h2>Indexed folders</h2>
+        <p>Pluck searches only these, and keeps them current.</p>
+        <div class="folder-list" id="folders"></div>
+        <button type="button" class="add wide" id="addFolder">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="#FFD84A" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>Add folder</span>
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <span class="number">02</span>
+      <div>
+        <h2>Summon hotkey</h2>
+        <p>Opens or hides Pluck on a dialog.</p>
+        <div class="hotkey">
+          <div class="keys" id="keys"></div>
+          <button type="button" class="secondary" id="changeHotkey">Change</button>
+        </div>
+        <p class="problem" id="hotkeyProblem" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section>
+      <span class="number">03</span>
+      <div>
+        <h2>Excluded apps</h2>
+        <p>Pluck stays out of the way in these.</p>
+        <div class="apps" id="apps"></div>
+        <div class="picker" id="picker" hidden>
+          <div class="picker-list scroll" id="running"></div>
+          <button type="button" class="secondary" id="browseApp">Choose a program file</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <span class="number">04</span>
+      <div class="switch-row">
+        <div>
+          <h2>Start with Windows</h2>
+          <p>Runs quietly in the tray after sign-in.</p>
+        </div>
+        <button type="button" class="switch" id="startup" role="switch" aria-checked="false" aria-label="Start with Windows"><span></span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Everything stays on this PC. No network, no telemetry.</footer>
+
+  <script src="settings.js"></script>
+</body>
+</html>

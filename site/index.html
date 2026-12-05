@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pluck: file search beside every Windows Open and Save dialog</title>
+  <meta name="description" content="Pluck is a Windows tray app that puts fast file search beside any Open or Save dialog. Type a few letters, press Enter, and the file is in. Everything stays on your PC.">
+  <meta name="theme-color" content="#3a2bd6">
+  <meta property="og:title" content="Pluck">
+  <meta property="og:description" content="Fast file search beside every Windows Open and Save dialog.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pluck-ochre.vercel.app/">
+  <meta property="og:image" content="https://pluck-ochre.vercel.app/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="#">
+      <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="9" width="28" height="8" rx="4" fill="#a9ace0"/>
+        <rect x="14" y="20" width="30" height="8" rx="4" fill="#ffd84a"/>
+        <rect x="4" y="31" width="22" height="8" rx="4" fill="#a9ace0"/>
+      </svg>
+      <span>Pluck</span>
+    </a>
+    <nav>
+      <a href="#keys">Keys</a>
+      <a href="#local">Privacy</a>
+      <a class="button small" href="#download">Download</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1>
+        <span>The file is</span>
+        <span class="pulled">three letters</span>
+        <span>away.</span>
+      </h1>
+      <div class="pitch">
+        <p>Pluck sits beside any Windows Open or Save dialog. Type a bit of the name, press Enter, and the dialog is filled and confirmed for you.</p>
+        <div class="cta">
+          <a class="button" href="downloads/Pluck-0.1.0-win-x64-standalone.zip" download>Download for Windows</a>
+          <a class="quiet" href="#download">Smaller build and checksums</a>
+        </div>
+        <p class="fine">Version 0.1.0 for Windows 10 and 11, 64-bit. Free.</p>
+      </div>
+    </section>
+
+    <section class="stage wrap" aria-label="Interactive demo">
+      <div class="stage-bar">
+        <p>Try it here. Type in the panel, then press Enter.</p>
+        <div class="modes" role="group" aria-label="Dialog type">
+          <button type="button" data-mode="open" aria-pressed="true">Open a file</button>
+          <button type="button" data-mode="save" aria-pressed="false">Save a file</button>
+        </div>
+      </div>
+
+      <div class="desk" id="desk">
+        <div class="win" aria-hidden="true">
+          <div class="win-title"><span id="winTitle">Open</span><i></i></div>
+          <div class="win-path"><span class="arrows">&#8592; &#8594; &#8593;</span><div id="winPath">This PC &rsaquo; Downloads</div></div>
+          <div class="win-main">
+            <ul class="win-nav">
+              <li>Desktop</li>
+              <li class="on">Downloads</li>
+              <li>Documents</li>
+              <li>Pictures</li>
+              <li>This PC</li>
+            </ul>
+            <div class="win-files">
+              <div class="win-head"><span>Name</span><span>Date modified</span></div>
+              <div><span>document (1).pdf</span><span>04/12/2026</span></div>
+              <div><span>document (2).pdf</span><span>04/12/2026</span></div>
+              <div><span>final_FINAL_v2.docx</span><span>02/12/2026</span></div>
+              <div><span>IMG_20261128_0931.jpg</span><span>28/11/2026</span></div>
+              <div><span>New folder (3)</span><span>27/11/2026</span></div>
+              <div><span>scan0042.pdf</span><span>21/11/2026</span></div>
+              <div><span>setup (4).exe</span><span>19/11/2026</span></div>
+              <div><span>untitled.png</span><span>11/11/2026</span></div>
+            </div>
+          </div>
+          <div class="win-foot">
+            <label>File name:</label>
+            <div class="win-input" id="winInput"></div>
+            <div class="win-buttons"><span class="win-ok" id="winOk">Open</span><span>Cancel</span></div>
+          </div>
+          <div class="done" id="done">
+            <strong id="doneTitle"></strong>
+            <span id="donePath"></span>
+          </div>
+        </div>
+
+        <div class="panel" id="panel">
+          <div class="panel-bar">
+            <div class="panel-brand">
+              <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="6" y="9" width="28" height="8" rx="4" fill="#55579a"/>
+                <rect x="14" y="20" width="30" height="8" rx="4" fill="#ffd84a"/>
+                <rect x="6" y="31" width="22" height="8" rx="4" fill="#55579a"/>
+              </svg>
+              Pluck
+            </div>
+            <div class="context" id="context">Open · msedge</div>
+          </div>
+          <div class="panel-search">
+            <label for="query" id="queryLabel">Find a file</label>
+            <input id="query" type="text" autocomplete="off" spellcheck="false" placeholder="type a name" role="combobox" aria-expanded="true" aria-controls="results">
+          </div>
+          <div class="results" id="results" role="listbox" aria-label="Matches"></div>
+          <div class="panel-foot">
+            <span><kbd>&uarr;&darr;</kbd> move</span>
+            <span><kbd>&crarr;</kbd> <b id="verb">pluck</b></span>
+            <span><kbd>Esc</kbd> clear</span>
+          </div>
+        </div>
+
+        <div class="flyer" id="flyer" aria-hidden="true"></div>
+      </div>
+      <div class="after">
+        <p id="status" aria-live="polite"></p>
+        <button type="button" id="again" hidden>Open another dialog</button>
+      </div>
+    </section>
+
+    <section class="modes-copy wrap">
+      <div>
+        <h2>Opening something</h2>
+        <p>Pluck lists your recent picks before you type. Search by any part of the name, switch between files and folders with Tab, and filter to documents or images.</p>
+      </div>
+      <div>
+        <h2>Saving something</h2>
+        <p>The same panel finds folders instead. Your file name stays, you can rename it in place, and the folders you save to most come first. Pin the ones you never want to lose.</p>
+      </div>
+    </section>
+
+    <section class="keys wrap" id="keys">
+      <h2>Your hands stay on the keyboard</h2>
+      <dl>
+        <div><dt><kbd>Ctrl</kbd><kbd>Space</kbd></dt><dd>Bring the panel back on a dialog, or hide it. The hotkey is only taken while a dialog is open.</dd></div>
+        <div><dt><kbd>&uarr;</kbd><kbd>&darr;</kbd></dt><dd>Move through results.</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd>Pick the file, or save into the folder.</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd>Switch between files and folders. With nothing found, search every local drive.</dd></div>
+        <div><dt><kbd>&rarr;</kbd></dt><dd>While saving, step into the selected folder.</dd></div>
+        <div><dt><kbd>&larr;</kbd></dt><dd>On an empty search, step back out.</dd></div>
+        <div><dt><kbd>Ctrl</kbd><kbd>N</kbd></dt><dd>Add a folder to the index.</dd></div>
+        <div><dt><kbd>Ctrl</kbd><kbd>P</kbd></dt><dd>Pin or unpin a folder.</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Dismiss and go back to the dialog.</dd></div>
+      </dl>
+    </section>
+
+    <section class="local" id="local">
+      <div class="wrap">
+        <h2>Your file names never leave your PC.</h2>
+        <div class="local-copy">
+          <p>Pluck makes no network calls and collects no telemetry. The index, your history and your pins live in <code>%LOCALAPPDATA%\Pluck</code>.</p>
+          <p>The panel is drawn with Microsoft's WebView2, which would normally talk to Microsoft in the background. Pluck turns those services off and blocks name resolution for its browser processes.</p>
+          <p>It indexes Desktop, Documents and Downloads to begin with. You choose what else it sees.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="download wrap" id="download">
+      <h2>Download Pluck 0.1.0</h2>
+      <p class="lead">Unzip it anywhere and run <code>Pluck.exe</code>. It lives in the tray.</p>
+
+      <div class="build main-build">
+        <div>
+          <h3>Standalone</h3>
+          <p>Everything included. Pick this one if you are not sure.</p>
+          <p class="meta">64-bit zip, 62 MB</p>
+          <p class="hash">SHA-256 <code>64fc8903c03aae8c9c8e811ac8774179d8fbc856184b0071c1a2d31a84aaf261</code></p>
+        </div>
+        <a class="button" href="downloads/Pluck-0.1.0-win-x64-standalone.zip" download>Download standalone</a>
+      </div>
+
+      <div class="build">
+        <div>
+          <h3>Small</h3>
+          <p>Needs the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 Desktop Runtime</a> already installed.</p>
+          <p class="meta">64-bit zip, 2 MB</p>
+          <p class="hash">SHA-256 <code>2927e0c385c19bd125f02dd5e8523091724073aa8818e33e10613f70f6a8e47d</code></p>
+        </div>
+        <a class="button outline" href="downloads/Pluck-0.1.0-win-x64.zip" download>Download small</a>
+      </div>
+
+      <div class="notes">
+        <div>
+          <h3>Before you run it</h3>
+          <p>The build is not code signed yet, so Windows may say it protected your PC. Choose <em>More info</em>, then <em>Run anyway</em>. You also need the Microsoft Edge WebView2 Runtime, which current Windows already has.</p>
+        </div>
+        <div>
+          <h3>Where it won't help yet</h3>
+          <p>Apps running as administrator, custom non-standard file dialogs, network and cloud drives, and indexing a whole drive. So far it has been tested with PowerShell and Microsoft Edge dialogs at 125% scaling.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom wrap">
+    <span>Pluck 0.1.0</span>
+    <a href="fonts/LICENSES.txt">Font licences</a>
+  </footer>
+
+  <script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+using System.Text.Json;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+using Pluck.Core.Dialogs;
+using Pluck.Interop;
+
+namespace Pluck.Shell;
+
+/// <summary>
+/// A frameless window showing one local page. A floating window is the overlay panel: topmost, no taskbar
+/// entry, with the drawn backdrop behind it.
+/// </summary>
+internal sealed class WebWindow : Form
+{
+    // The .example top level domain never resolves, so nothing can leave the machine through it.
+    private const string Origin = "https://pluck.example/";
+    private const int DwmwaWindowCornerPreference = 33;
+    private const int DwmwcpRound = 2;
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly Color PanelColor = ColorTranslator.FromHtml("#12144B");
+
+    private readonly bool _floating;
+    private readonly Backdrop? _backdrop;
+    private readonly WebView2 _web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = PanelColor };
+    private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private float _scale = 1;
+
+    public WebWindow(bool floating)
+    {
+        _floating = floating;
+        Text = "Pluck";
+        FormBorderStyle = FormBorderStyle.None;
+        StartPosition = FormStartPosition.Manual;
+        AutoScaleMode = AutoScaleMode.None;
+        BackColor = PanelColor;
+        ShowInTaskbar = !floating;
+        Controls.Add(_web);
+        if (floating)
+        {
+            _backdrop = new Backdrop();
+            Owner = _backdrop;
+        }
+    }
+
+    public event Action<JsonElement>? Message;
+    public event Action? CloseRequested;
+
+    /// <summary>True for this window and the backdrop drawn behind it.</summary>
+    public bool Owns(nint hwnd) => hwnd == Handle || (_backdrop is { IsHandleCreated: true } && hwnd == _backdrop.Handle);
+
+    /// <summary>Completes once the page has loaded and asked for its data.</summary>
+    public Task Ready => _ready.Task;
+
+    protected override bool ShowWithoutActivation => _floating;
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var p = base.CreateParams;
+            // Topmost is set here: the TopMost property activates the window when it is shown.
+            if (_floating) p.ExStyle |= Native.WsExToolWindow | Native.WsExTopMost;
+            return p;
+        }
+    }
+
+    public async Task LoadPage(CoreWebView2Environment environment, string page)
+    {
+        _ = Handle;
+        await _web.EnsureCoreWebView2Async(environment);
+        var core = _web.CoreWebView2;
+
+        var settings = core.Settings;
+        settings.AreDefaultContextMenusEnabled = false;
+        settings.AreBrowserAcceleratorKeysEnabled = false;
+        settings.IsStatusBarEnabled = false;
+        settings.IsZoomControlEnabled = false;
+        settings.IsPinchZoomEnabled = false;
+        settings.IsSwipeNavigationEnabled = false;
+        settings.IsGeneralAutofillEnabled = false;
+        settings.IsPasswordAutosaveEnabled = false;
+        settings.IsReputationCheckingRequired = false;
+        settings.IsNonClientRegionSupportEnabled = !_floating;
+#if !DEBUG
+        settings.AreDevToolsEnabled = false;
+#endif
+
+        core.SetVirtualHostNameToFolderMapping("pluck.example", AppPaths.Web, CoreWebView2HostResourceAccessKind.DenyCors);
+        core.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith(Origin, StringComparison.OrdinalIgnoreCase);
+        core.NewWindowRequested += (_, e) => e.Handled = true;
+        core.WebMessageReceived += (_, e) =>
+        {
+            using var document = JsonDocument.Parse(e.WebMessageAsJson);
+            var message = document.RootElement.Clone();
+            if (message.GetProperty("type").GetString() == "ready") _ready.TrySetResult();
+            Message?.Invoke(message);
+        };
+        core.ProcessFailed += (_, e) =>
+        {
+            Log.Write($"WebView2 process failed: {e.ProcessFailedKind}");
+            if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) core.Reload();
+        };
+        core.Navigate(Origin + page);
+    }
+
+    public void Post(object message)
+    {
+        if (_web.CoreWebView2 is { } core) core.PostWebMessageAsJson(JsonSerializer.Serialize(message, Json));
+    }
+
+    /// <summary>Shows the window at an exact pixel rectangle.</summary>
+    public void Reveal(ScreenRect bounds, float scale, bool activate)
+    {
+        _scale = scale;
+        if (_backdrop is not null)
+        {
+            _backdrop.Draw(bounds, scale);
+            if (!_backdrop.Visible) _backdrop.Show();
+            // The content sits inside the 1px border the backdrop draws.
+            var edge = Math.Max(1, (int)Math.Round(scale));
+            bounds = new ScreenRect(bounds.Left + edge, bounds.Top + edge, bounds.Width - edge * 2, bounds.Height - edge * 2);
+        }
+
+        Place(bounds);
+        if (!Visible) Show();
+        // Moving to a monitor with another DPI can resize the window once, so place it again.
+        Place(bounds);
+        if (activate) TakeFocus();
+    }
+
+    public void Conceal()
+    {
+        if (Visible) Hide();
+        _backdrop?.Hide();
+    }
+
+    public void TakeFocus()
+    {
+        Native.Focus(Handle);
+        _web.Focus();
+        Post(new { type = "focus" });
+    }
+
+    private void Place(ScreenRect r) =>
+        Native.SetWindowPos(Handle, 0, r.Left, r.Top, r.Width, r.Height, Native.SwpNoActivate | Native.SwpNoZOrder);
+
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        _web.Focus();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (!_floating || Width <= 0 || Height <= 0) return;
+        using var path = Shapes.Rounded(new RectangleF(0, 0, Width, Height), (Backdrop.Radius - 1) * _scale);
+        var old = Region;
+        Region = new Region(path);
+        old?.Dispose();
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (_floating) return;
+        var preference = DwmwcpRound;
+        DwmSetWindowAttribute(Handle, DwmwaWindowCornerPreference, ref preference, sizeof(int));
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        // Alt+F4 on the panel dismisses it. The window itself is reused for the next dialog.
+        if (_floating && e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = true;
+            CloseRequested?.Invoke();
+            return;
+        }
+        base.OnFormClosing(e);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (_floating && m.Msg == Native.WmDpiChanged) return;
+        base.WndProc(ref m);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _web.Dispose();
+            Owner = null;
+            _backdrop?.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
+}

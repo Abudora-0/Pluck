@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Pluck</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="6" y="9" width="28" height="8" rx="4" fill="#55579A"/>
+        <rect x="14" y="20" width="30" height="8" rx="4" fill="#FFD84A"/>
+        <rect x="6" y="31" width="22" height="8" rx="4" fill="#55579A"/>
+      </svg>
+      <span>Pluck</span>
+    </div>
+    <div class="context"><span id="context"></span></div>
+  </header>
+
+  <section class="saving" id="saving" hidden>
+    <div class="label">Saving</div>
+    <div class="saving-row">
+      <div class="saving-file" id="savingFile">
+        <span class="saving-name" id="savingName"></span>
+        <span class="tag" id="savingExt"></span>
+      </div>
+      <input class="saving-input" id="savingInput" aria-label="File name" spellcheck="false" hidden>
+      <button type="button" class="icon-button" id="rename" aria-label="Rename file">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 13l.6-2.8L10.8 3a1.3 1.3 0 011.9 0l.3.3a1.3 1.3 0 010 1.9L5.8 12.4 3 13z" stroke="#CFCFF5" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="search" id="search">
+    <div class="label" id="searchLabel">Find a file</div>
+    <div class="search-row">
+      <div class="field">
+        <div class="mirror" id="mirror"><span id="typed"></span></div>
+        <span class="measure" id="measure"></span>
+        <span class="caret" id="caret"></span>
+        <span class="placeholder" id="placeholder">type a name</span>
+        <input id="query" autocomplete="off" spellcheck="false" aria-labelledby="searchLabel" aria-controls="body">
+      </div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <div class="chips" id="chips" role="group" aria-label="File type">
+    <button type="button" class="chip" data-filter="all">All files</button>
+    <button type="button" class="chip" data-filter="documents">Documents</button>
+    <button type="button" class="chip" data-filter="images">Images</button>
+  </div>
+
+  <main class="body scroll" id="body" role="listbox"></main>
+
+  <div class="saves-as" id="savesAs" hidden>
+    <div class="label">Saves as</div>
+    <div><span id="savesAsFolder"></span><span class="file" id="savesAsFile"></span></div>
+  </div>
+
+  <footer class="foot" id="foot"></footer>
+
+  <script src="panel.js"></script>
+</body>
+</html>
