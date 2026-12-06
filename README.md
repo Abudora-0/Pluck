@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffd84a?style=flat-square&labelColor=12144b" alt="Website"></a>
-  <img src="https://img.shields.io/badge/version-0.1.0-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.1.1-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.1.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3a2bd6?style=flat-square&labelColor=12144b" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-10-3a2bd6?style=flat-square&labelColor=12144b" alt=".NET 10">
   <img src="https://img.shields.io/badge/telemetry-none-3a2bd6?style=flat-square&labelColor=12144b" alt="No telemetry">
@@ -26,8 +26,8 @@ Your files stay on your PC. Pluck makes no network calls and has no telemetry.
 
 | Build | Size | Needs |
 | --- | --- | --- |
-| [Standalone](https://pluck-ochre.vercel.app/downloads/Pluck-0.1.0-win-x64-standalone.zip) | 62 MB | Nothing extra. Start here. |
-| [Small](https://pluck-ochre.vercel.app/downloads/Pluck-0.1.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [Standalone](https://pluck-ochre.vercel.app/downloads/Pluck-0.1.1-win-x64-standalone.zip) | 62 MB | Nothing extra. Start here. |
+| [Small](https://pluck-ochre.vercel.app/downloads/Pluck-0.1.1-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
 Unzip either one and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
 
