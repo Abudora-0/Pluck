@@ -596,6 +596,9 @@ h1 .pulled {
   max-width: 48ch;
   margin-top: 16px;
 }
+.modes-copy .wide {
+  grid-column: 1 / -1;
+}
 
 .keys {
   display: grid;
