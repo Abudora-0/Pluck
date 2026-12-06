@@ -175,6 +175,12 @@
   background: var(--line);
 }
 
+.group .hint {
+  order: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .row {
   width: 100%;
   display: grid;

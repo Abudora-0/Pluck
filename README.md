@@ -39,10 +39,11 @@ Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downl
 
 | Key | What it does |
 | --- | --- |
-| Up, Down | Move through results |
-| Enter | Open mode: pick the file. Save mode: save into the folder |
+| Up, Down, Page Up, Page Down | Move through results |
+| Enter | Open mode: pick the file. Save mode: save into the folder. If the dialog has no file name yet, it only moves the dialog to the folder and leaves the cursor in the name box |
+| Ctrl+Enter | Open mode: move the dialog to the folder of the selected file without picking it |
 | Tab | Open mode: switch between files and folders. With no results: search every local drive |
-| Right arrow | Save mode: open the selected folder |
+| Right arrow | Open the selected folder (Save mode and the folders view in Open mode) |
 | Left arrow or Backspace on an empty search | Leave the folder |
 | Ctrl+N | Add a folder to the index |
 | Ctrl+P | Save mode: pin or unpin the selected folder |
@@ -74,12 +75,26 @@ Set the `PLUCK_DATA` environment variable to use a different folder, which is ha
 
 ## Limits
 
-Pluck doesn't work with apps running as administrator or with custom file dialogs that aren't the standard Windows ones. It doesn't index network drives, cloud drives or a whole drive. The goal is under 50 ms per keystroke. Typical queries meet it, but some fuzzy queries over 200,000 entries take 75 to 100 ms.
+Pluck doesn't work with apps running as administrator or with custom file dialogs that aren't the standard Windows ones. It doesn't index network drives, cloud drives or a whole drive. Folder pickers (Select Folder) are left alone.
 
-Tested so far: Open and Save dialogs from PowerShell (current and old style) and the upload and save dialogs in Microsoft Edge, all at 125% display scaling. These still need checking:
+## Performance
 
-- dialogs in Chrome, Office, Discord, Slack, Photoshop and Notepad
-- the tray menu, global hotkey, Add folder picker, searching every drive, excluded apps, start with Windows, and the typing and clipboard fallbacks
+Measured on an 8 core PC at 125% display scaling, with the panel running as in normal use:
+
+- A keystroke in the panel to painted results takes about 30 ms in a 55,000 entry index, and no more than about 95 ms for the slowest query tried
+- Searching the in-memory index alone takes 5 to 25 ms for most queries in a synthetic 200,000 entry index, and up to about 55 ms for the hardest fuzzy ones
+- The panel is on screen roughly 0.1 to 0.5 s after a dialog opens
+- Starting up takes about 4 s including WebView2, and indexing 55,000 files takes about 6 s
+- Idle CPU is effectively zero. Memory is about 130 MB for Pluck plus 100 to 300 MB of WebView2 processes
+
+Searching every local drive finds files within about half a second and finishes the whole walk in about 5 to 8 s.
+
+## Tested
+
+Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. Still unchecked:
+
+- Chrome, Discord, Slack and Photoshop
+- the clipboard fallback, used when typing fails too
 - other display scales and multiple monitors
 
 ## Building from source

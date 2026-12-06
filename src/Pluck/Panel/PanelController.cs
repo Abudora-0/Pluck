@@ -41,6 +41,7 @@ internal sealed class PanelController(
     public void Show(DialogSession session, bool activate)
     {
         if (!ReferenceEquals(Session, session)) Bind(session);
+        else if (session.Mode == DialogMode.Save) PostFileName(session);
         window.Reveal(Position(session), Scale(session.Handle), activate);
         // Files may have changed while the panel was away.
         window.Post(new { type = "refresh" });
@@ -119,6 +120,13 @@ internal sealed class PanelController(
             filter = filter.ToString().ToLowerInvariant(),
             parent,
         });
+    }
+
+    /// <summary>The name may have been typed in the dialog while the panel was away.</summary>
+    private void PostFileName(DialogSession session)
+    {
+        if ((session.RenamedTo ?? DialogInspector.FileName(session.Handle)) is { } name)
+            window.Post(new { type = "fileName", name });
     }
 
     private static float Scale(nint dialog)

@@ -21,6 +21,17 @@ internal static class DialogInspector
 {
     private const int OpenFileTypeCombo = 1136;
 
+    public static void WarmUp()
+    {
+        try
+        {
+            _ = AutomationElement.RootElement;
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+        }
+    }
+
     public static DialogInfo? Inspect(nint hwnd)
     {
         if (!Native.IsWindowVisible(hwnd) || Native.ClassName(hwnd) != DialogRules.WindowClass) return null;
@@ -43,6 +54,10 @@ internal static class DialogInspector
             controls.FileType == 0 ? "" : Native.Text(controls.FileType),
             Native.Bounds(hwnd));
     }
+
+    /// <summary>The name in a Save dialog's filename box, as it stands now.</summary>
+    public static string? FileName(nint hwnd) =>
+        FindControls(hwnd) is { } controls ? Path.GetFileName(Native.Text(controls.NameEdit)) : null;
 
     /// <summary>
     /// Locates the controls by window handle and control id. Walking the whole automation tree instead

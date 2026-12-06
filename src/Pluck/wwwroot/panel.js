@@ -16,7 +16,7 @@ const state = {
   results: null,
   index: null,
   selected: 0,
-  enterPending: false,
+  pendingEnter: null,
 };
 
 const query = $('query');
@@ -24,6 +24,8 @@ const body = $('body');
 
 const isSave = () => state.mode === 'save';
 const isFirstRun = () => state.mode === 'firstRun';
+// With no file name there is nothing to save yet, so Enter only takes the dialog to the folder.
+const enterVerb = () => (state.fileName ? 'Save here' : 'Go here');
 const rows = () => state.results?.groups.flatMap((group) => group.rows) ?? [];
 const current = () => rows()[state.selected];
 const parent = () => state.parents.at(-1) ?? null;
@@ -60,7 +62,7 @@ function startSession(message) {
     parents: message.parent ? [message.parent] : [],
     results: null,
     selected: 0,
-    enterPending: false,
+    pendingEnter: null,
   });
   query.value = '';
   endRename(false);
@@ -137,10 +139,18 @@ function renderRows(isEmpty) {
   }
   let index = 0;
   for (const group of state.results.groups) {
-    body.append(el('div', 'group label', group.label));
+    const heading = el('div', 'group label', group.label);
+    if (isSave() && index === 0) heading.append(pinHint());
+    body.append(heading);
     for (const row of group.rows) body.append(rowElement(row, index++, compact));
   }
   scrollToSelection();
+}
+
+function pinHint() {
+  const hint = el('span', 'hint');
+  hint.append(el('kbd', '', 'Ctrl P'), current()?.pinned ? ' unpin' : ' pin');
+  return hint;
 }
 
 function rowElement(row, index, compact) {
@@ -177,11 +187,11 @@ function sideElement(row, selected) {
   if (isSave()) {
     if (row.pinned) side.append(el('span', 'tag', 'Pinned'));
     else if (row.saves > 0) side.append(el('span', 'tag', row.saves === 1 ? '1 save' : `${row.saves} saves`));
-    if (selected) side.append(el('span', 'enter', '↵ Save here'));
+    if (selected) side.append(el('span', 'enter', `↵ ${enterVerb()}`));
     return side;
   }
   if (!row.isFolder && row.ext) side.append(el('span', 'tag', row.ext));
-  if (selected) side.append(el('span', 'enter', '↵ Enter'));
+  if (selected) side.append(el('span', 'enter', row.isFolder ? '↵ Go' : '↵ Enter'));
   else if (row.size) side.append(el('span', 'size', row.size));
   return side;
 }
@@ -282,7 +292,8 @@ function renderSavesAs() {
   $('savesAs').hidden = !row;
   if (!row) return;
   $('savesAsFolder').textContent = `${shortTrail(row.trail)} › `;
-  $('savesAsFile').textContent = state.fileName || '(name from the dialog)';
+  $('savesAsLabel').textContent = state.fileName ? 'Saves as' : 'Goes to';
+  $('savesAsFile').textContent = state.fileName || 'name it in the dialog';
 }
 
 /** The end of a deep path says the most, so earlier folders give way first. */
@@ -303,18 +314,20 @@ function renderFooter(view) {
   } else if (view === 'none') {
     hints = [key('⌫', 'edit'), key('Esc', 'dismiss')];
   } else if (isSave()) {
-    hints = [key('↑↓', 'move'), key('↵', 'save here'), key('→', 'open folder'), key('Esc', 'dismiss')];
+    hints = [key('↑↓', 'move'), key('↵', enterVerb().toLowerCase()), key('→', 'open folder'), key('Esc', 'dismiss')];
+  } else if (state.folders) {
+    hints = [key('↑↓', 'move'), key('↵', 'go'), key('→', 'open'), key('Tab', 'files'), key('Esc', 'dismiss')];
   } else {
-    hints = [key('↑↓', 'move'), key('↵', 'pluck'), key('Tab', state.folders ? 'files' : 'folders'), key('Esc', 'dismiss')];
+    hints = [key('↑↓', 'move'), key('↵', 'pluck'), key('Tab', 'folders'), key('Esc', 'dismiss')];
   }
-  $('foot').classList.toggle('dense', isSave() && hints.length > 3);
+  $('foot').classList.toggle('dense', hints.length > 4 || (isSave() && hints.length > 3));
   $('foot').replaceChildren(...hints);
 }
 
 function select(index) {
-  const items = body.querySelectorAll('.row');
-  if (items.length === 0) return;
-  state.selected = (index + items.length) % items.length;
+  const count = rows().length;
+  if (count === 0) return;
+  state.selected = (index + count) % count;
   const top = body.scrollTop;
   render();
   body.scrollTop = top;
@@ -329,14 +342,25 @@ function scrollToSelection() {
   else row.scrollIntoView({ block: 'nearest' });
 }
 
-function pick() {
+/** Moves by a screenful, stopping at either end rather than wrapping around. */
+function page(direction) {
+  const row = body.querySelector('.row');
+  if (!row) return;
+  const step = Math.max(1, Math.floor(body.clientHeight / row.offsetHeight) - 1);
+  select(Math.min(Math.max(state.selected + direction * step, 0), rows().length - 1));
+}
+
+function pick(showFolder = false) {
   // Enter can beat the results of the last keystroke. Wait for them instead of picking a stale row.
   if (state.results?.seq !== state.seq) {
-    state.enterPending = true;
+    state.pendingEnter = { showFolder };
     return;
   }
   const row = current();
-  if (row) send({ type: 'pick', path: row.path });
+  if (!row) return;
+  // Picking the folder around a file moves the dialog there without opening anything.
+  const around = showFolder && !isSave();
+  send({ type: 'pick', path: around ? row.path.slice(0, row.path.lastIndexOf('\\') + 1) : row.path });
 }
 
 function searchEverywhere() {
@@ -402,7 +426,7 @@ function endRename(keep) {
     send({ type: 'fileName', name });
   }
   renderFileName();
-  renderSavesAs();
+  render();
   query.focus();
 }
 
@@ -425,15 +449,17 @@ function onKey(event) {
   if (key === 'ArrowDown' || key === 'ArrowUp') {
     event.preventDefault();
     select(state.selected + (key === 'ArrowDown' ? 1 : -1));
+  } else if (key === 'PageDown' || key === 'PageUp') {
+    event.preventDefault();
+    page(key === 'PageDown' ? 1 : -1);
   } else if (key === 'Enter') {
     event.preventDefault();
-    if (!event.repeat) pick();
+    if (!event.repeat) pick(event.ctrlKey);
   } else if (key === 'Tab') {
     event.preventDefault();
     if (state.results?.state === 'none' && !state.everywhere) searchEverywhere();
     else if (!isSave()) {
       state.folders = !state.folders;
-      state.parents = [];
       refresh();
     }
   } else if (event.ctrlKey && key.toLowerCase() === 'n') {
@@ -443,7 +469,7 @@ function onKey(event) {
     event.preventDefault();
     const row = current();
     if (isSave() && row) send({ type: 'pin', path: row.path });
-  } else if (key === 'ArrowRight' && isSave() && query.selectionStart === query.value.length) {
+  } else if (key === 'ArrowRight' && (isSave() || state.folders) && query.selectionStart === query.value.length) {
     if (openFolder()) event.preventDefault();
   } else if ((key === 'ArrowLeft' || key === 'Backspace') && query.value === '') {
     if (leaveFolder()) event.preventDefault();
@@ -452,7 +478,7 @@ function onKey(event) {
 
 query.addEventListener('input', () => {
   state.selected = 0;
-  state.enterPending = false;
+  state.pendingEnter = null;
   // Clearing the box ends a whole-PC search.
   if (!query.value && state.everywhere) {
     state.everywhere = false;
@@ -477,14 +503,20 @@ $('savingInput').addEventListener('blur', () => endRename(true));
 
 function onResults(message) {
   if (message.seq !== state.seq) return;
-  const keep = state.results?.seq === message.seq ? current()?.path : undefined;
+  // The same query answered again, because files changed or a disk walk found more.
+  const again = state.results?.seq === message.seq;
+  if (again && JSON.stringify(message) === JSON.stringify(state.results)) return;
+  const keep = again ? current()?.path : undefined;
+  const top = body.scrollTop;
   state.results = message;
   const found = keep ? rows().findIndex((row) => row.path === keep) : -1;
   state.selected = found >= 0 ? found : Math.min(state.selected, Math.max(rows().length - 1, 0));
   render();
-  if (state.enterPending && !message.searching) {
-    state.enterPending = false;
-    pick();
+  if (again) body.scrollTop = top;
+  if (state.pendingEnter && !message.searching) {
+    const { showFolder } = state.pendingEnter;
+    state.pendingEnter = null;
+    pick(showFolder);
   }
 }
 
@@ -494,6 +526,10 @@ host?.addEventListener('message', ({ data }) => {
   else if (data.type === 'index') {
     state.index = data;
     if (isFirstRun()) render();
+  } else if (data.type === 'fileName') {
+    state.fileName = data.name;
+    renderFileName();
+    render();
   } else if (data.type === 'refresh') search();
   else if (data.type === 'focus') {
     query.focus();

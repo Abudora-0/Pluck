@@ -22,7 +22,12 @@ internal static class DialogFiller
 
         try
         {
-            if (SetAndInvoke(controls, text)) return FillResult.Confirmed;
+            if (SetAndInvoke(controls, text))
+            {
+                // A folder only moves the dialog. Leave the cursor in the name box for what comes next.
+                if (text.EndsWith('\\')) ReturnToName(controls);
+                return FillResult.Confirmed;
+            }
         }
         catch (Exception e) when (IsAutomationFailure(e))
         {
@@ -51,6 +56,19 @@ internal static class DialogFiller
         var button = AutomationElement.FromHandle(controls.ConfirmButton);
         ((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
         return true;
+    }
+
+    private static void ReturnToName(DialogControls controls)
+    {
+        // The dialog moves focus to its Save button while it navigates.
+        Thread.Sleep(300);
+        try
+        {
+            AutomationElement.FromHandle(controls.NameEdit).SetFocus();
+        }
+        catch (Exception e) when (IsAutomationFailure(e))
+        {
+        }
     }
 
     private static bool TypeInto(nint dialog, DialogControls controls, string text)

@@ -53,11 +53,20 @@ internal sealed class Tray : IDisposable
     private sealed class MenuRenderer() : ToolStripProfessionalRenderer(new Colors())
     {
         public static readonly Color Text = ColorTranslator.FromHtml("#ECEBFF");
+        private static readonly Color Hover = ColorTranslator.FromHtml("#383C94");
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
             e.TextColor = Text;
             base.OnRenderItemText(e);
+        }
+
+        // The color table does not reach the highlight of a drop down item, which stays system blue.
+        protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+        {
+            if (!e.Item.Selected) return;
+            using var brush = new SolidBrush(Hover);
+            e.Graphics.FillRectangle(brush, 2, 0, e.Item.Width - 4, e.Item.Height);
         }
     }
 
@@ -65,12 +74,9 @@ internal sealed class Tray : IDisposable
     {
         private static readonly Color Panel = ColorTranslator.FromHtml("#12144B");
         private static readonly Color Line = ColorTranslator.FromHtml("#24276B");
-        private static readonly Color Hover = ColorTranslator.FromHtml("#383C94");
 
         public override Color ToolStripDropDownBackground => Panel;
         public override Color MenuBorder => Line;
-        public override Color MenuItemBorder => Hover;
-        public override Color MenuItemSelected => Hover;
         public override Color SeparatorDark => Line;
         public override Color SeparatorLight => Panel;
     }

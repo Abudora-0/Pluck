@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using Pluck.Core.History;
 using Pluck.Core.Indexing;
@@ -8,6 +9,7 @@ namespace Pluck.Core.Search;
 public static class DiskSearch
 {
     private const int MaxHits = 60;
+    private const int Walkers = 6;
     private static readonly TimeSpan ReportEvery = TimeSpan.FromMilliseconds(250);
 
     private static readonly HashSet<string> SystemFolders = new(StringComparer.OrdinalIgnoreCase)
@@ -26,48 +28,62 @@ public static class DiskSearch
     {
         var tokens = SearchEngine.Tokenize(request.Query);
         var found = new List<(SearchHit Hit, double Quality)>();
+        var gate = new Lock();
         var clock = Stopwatch.StartNew();
         var changed = false;
+        var options = new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = Walkers };
 
-        foreach (var root in roots)
+        // One level of every drive at a time: shallow folders are where people's own files usually are,
+        // and no drive has to wait for another to finish.
+        List<(string Folder, string Root)> level = [.. roots.Select(r => (r, r))];
+        while (level.Count > 0)
         {
-            var pending = new Queue<string>();
-            pending.Enqueue(root);
-
-            // Breadth first: shallow folders are where people's own files usually are.
-            while (pending.TryDequeue(out var folder))
+            var deeper = new ConcurrentQueue<(string Folder, string Root)>();
+            Parallel.ForEach(level, options, current =>
             {
-                cancel.ThrowIfCancellationRequested();
-                foreach (var info in Children(folder))
+                var matches = new List<(SearchHit Hit, double Quality)>();
+                foreach (var info in Children(current.Folder))
                 {
                     if (CrawlRules.Skip(info)) continue;
-                    var isFolder = info is DirectoryInfo;
                     if (info is DirectoryInfo sub && !CrawlRules.IsLink(sub) && !SystemFolders.Contains(sub.Name))
-                        pending.Enqueue(sub.FullName);
-                    if (isFolder != request.Folders) continue;
-                    if (Crawler.ToEntry(info, root) is not { } entry) continue;
-                    if (!isFolder && !FileCategory.Passes(request.Filter, entry.Extension)) continue;
-
-                    var positions = new List<int>();
-                    var quality = SearchEngine.Quality(entry, tokens, positions);
-                    // Names only: whole drive paths would match far too much.
-                    if (quality <= 0 || positions.Count == 0) continue;
-                    var hit = new SearchHit(entry, default(UsageStats), [.. positions.Distinct().Order()], false);
-                    found.Add((hit, quality));
-                    changed = true;
+                        deeper.Enqueue((sub.FullName, current.Root));
+                    if (Match(info, current.Root, request, tokens) is { } match) matches.Add(match);
                 }
 
-                if (found.Count > MaxHits * 4) Trim(found);
-                if (!changed || clock.Elapsed < ReportEvery) continue;
-                Trim(found);
-                report([.. found.Select(f => f.Hit)], false);
-                changed = false;
-                clock.Restart();
-            }
+                lock (gate)
+                {
+                    if (matches.Count > 0)
+                    {
+                        found.AddRange(matches);
+                        changed = true;
+                        if (found.Count > MaxHits * 4) Trim(found);
+                    }
+                    if (!changed || clock.Elapsed < ReportEvery) return;
+                    Trim(found);
+                    report([.. found.Select(f => f.Hit)], false);
+                    changed = false;
+                    clock.Restart();
+                }
+            });
+            level = [.. deeper];
         }
 
         Trim(found);
         report([.. found.Select(f => f.Hit)], true);
+    }
+
+    private static (SearchHit Hit, double Quality)? Match(
+        FileSystemInfo info, string root, SearchRequest request, string[] tokens)
+    {
+        if (info is DirectoryInfo != request.Folders) return null;
+        if (Crawler.ToEntry(info, root) is not { } entry) return null;
+        if (!entry.IsDirectory && !FileCategory.Passes(request.Filter, entry.Extension)) return null;
+
+        var positions = new List<int>();
+        var quality = SearchEngine.Quality(entry, tokens, positions);
+        // Names only: whole drive paths would match far too much.
+        if (quality <= 0 || positions.Count == 0) return null;
+        return (new SearchHit(entry, default(UsageStats), [.. positions.Distinct().Order()], false), quality);
     }
 
     private static List<FileSystemInfo> Children(string folder)
@@ -85,7 +101,10 @@ public static class DiskSearch
 
     private static void Trim(List<(SearchHit Hit, double Quality)> found)
     {
-        found.Sort((a, b) => b.Quality.CompareTo(a.Quality));
+        // Ties go to the shorter path, so the order does not depend on which walker got there first.
+        found.Sort((a, b) => a.Quality != b.Quality
+            ? b.Quality.CompareTo(a.Quality)
+            : a.Hit.Entry.Path.Length.CompareTo(b.Hit.Entry.Path.Length));
         if (found.Count > MaxHits) found.RemoveRange(MaxHits, found.Count - MaxHits);
     }
 }

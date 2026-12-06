@@ -46,16 +46,28 @@ public sealed class FileIndex
         if (paths.Count == 0) return;
         lock (_gate)
         {
-            var folders = new List<string>();
+            var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var path in paths)
             {
-                if (_entries.Remove(path, out var removed) && !removed.IsDirectory) continue;
-                folders.Add(path + "\\");
+                // Nothing is ever indexed below a path that is not indexed itself.
+                if (_entries.Remove(path, out var removed) && removed.IsDirectory) folders.Add(path);
             }
             if (folders.Count > 0)
-                RemoveWhere(e => folders.Any(f => e.Path.StartsWith(f, StringComparison.OrdinalIgnoreCase)));
+            {
+                var lookup = folders.GetAlternateLookup<ReadOnlySpan<char>>();
+                RemoveWhere(e => IsBelow(e.Path, lookup));
+            }
             _snapshot = null;
         }
+    }
+
+    private static bool IsBelow(string path, HashSet<string>.AlternateLookup<ReadOnlySpan<char>> folders)
+    {
+        for (var i = path.LastIndexOf('\\'); i > 0; i = path.LastIndexOf('\\', i - 1))
+        {
+            if (folders.Contains(path.AsSpan(0, i))) return true;
+        }
+        return false;
     }
 
     private void RemoveWhere(Func<IndexEntry, bool> predicate)

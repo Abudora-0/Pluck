@@ -32,6 +32,17 @@ public class FuzzyMatcherTests
     }
 
     [Theory]
+    [InlineData("Über_Report.TXT", "über", new[] { 0, 1, 2, 3 })]
+    [InlineData("Über_Report.TXT", "ürt", new[] { 0, 5, 12 })]
+    [InlineData("2026 Budget.xlsx", "2bx", new[] { 0, 5, 12 })]
+    public void Case_and_letters_outside_ascii_match(string text, string token, int[] expected)
+    {
+        var positions = new List<int>();
+        Assert.True(FuzzyMatcher.Score(text, token, positions) > 0);
+        Assert.Equal(expected, positions);
+    }
+
+    [Theory]
     [InlineData("invoice.pdf", "xq")]
     [InlineData("abc", "abcd")]
     [InlineData("something_totally_unrelated_but_long", "sg")]

@@ -92,6 +92,7 @@ internal sealed class AppController : ApplicationContext
 
             await Task.Run(_indexer.Load);
             _indexer.StatusChanged += () => _ui.Post(_ => OnIndexStatus(), null);
+            _indexer.Changed += () => _ui.Post(_ => _panel.IndexChanged(), null);
             _indexer.SetRoots(_settings.Folders);
 
             _watcher.Opened += OnDialogOpened;
@@ -240,9 +241,7 @@ internal sealed class AppController : ApplicationContext
     private static string SaveTarget(DialogSession session, string folder)
     {
         // Read the name again: it may have been edited in the dialog since the panel opened.
-        var name = session.RenamedTo;
-        if (name is null && DialogInspector.FindControls(session.Handle) is { } controls)
-            name = Path.GetFileName(Native.Text(controls.NameEdit));
+        var name = session.RenamedTo ?? DialogInspector.FileName(session.Handle);
         return string.IsNullOrEmpty(name) ? folder.TrimEnd('\\') + "\\" : Path.Combine(folder, name);
     }
 

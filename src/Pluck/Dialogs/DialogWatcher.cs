@@ -8,8 +8,8 @@ namespace Pluck.Dialogs;
 /// </summary>
 internal sealed class DialogWatcher : IDisposable
 {
-    private const int InspectAttempts = 15;
-    private static readonly TimeSpan InspectPause = TimeSpan.FromMilliseconds(100);
+    private const int InspectAttempts = 30;
+    private static readonly TimeSpan InspectPause = TimeSpan.FromMilliseconds(50);
 
     private readonly SynchronizationContext _ui = SynchronizationContext.Current
         ?? throw new InvalidOperationException("DialogWatcher needs a UI thread.");
@@ -31,6 +31,8 @@ internal sealed class DialogWatcher : IDisposable
         Hook(Native.EventSystemForeground, Native.EventSystemForeground);
         Hook(Native.EventObjectDestroy, Native.EventObjectHide);
         Consider(Native.GetForegroundWindow());
+        // The first UI Automation call is slow, so take that cost now rather than when the first dialog opens.
+        Task.Run(() => DialogInspector.WarmUp());
     }
 
     private void Hook(uint min, uint max) =>

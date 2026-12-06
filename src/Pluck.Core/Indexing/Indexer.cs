@@ -46,6 +46,9 @@ public sealed class Indexer : IDisposable
 
     public event Action? StatusChanged;
 
+    /// <summary>Files were added, changed or removed in a watched folder.</summary>
+    public event Action? Changed;
+
     public IReadOnlyList<FolderStatus> Status
     {
         get { lock (_gate) return [.. _status]; }
@@ -203,9 +206,11 @@ public sealed class Indexer : IDisposable
         if (!IsRelevant(root, path)) return;
         lock (_gate)
         {
+            // The timer runs from the first change of a batch. Restarting it on every event would mean
+            // a file that keeps changing holds back everything else.
+            if (_pending.Count == 0) _flushTimer.Change(Debounce, Timeout.InfiniteTimeSpan);
             appeared |= _pending.TryGetValue(path, out var earlier) && earlier.Appeared;
             _pending[path] = (root, appeared);
-            _flushTimer.Change(Debounce, Timeout.InfiniteTimeSpan);
         }
     }
 
@@ -253,6 +258,7 @@ public sealed class Indexer : IDisposable
         _index.RemoveTrees(removed);
         _index.Upsert(upserts.Values);
         _store.Apply(removed, upserts.Values);
+        Changed?.Invoke();
     }
 
     public void Dispose()

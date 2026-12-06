@@ -75,6 +75,60 @@ public sealed class IndexerTests : IDisposable
     }
 
     [Fact]
+    public async Task New_files_appear_while_another_file_keeps_changing()
+    {
+        var index = new FileIndex();
+        using var store = new IndexStore(Database);
+        using var indexer = new Indexer(index, store);
+        indexer.SetRoots([_temp.Path]);
+        await indexer.WhenIdle();
+
+        var log = _temp.File("busy.log");
+        using var stop = new CancellationTokenSource();
+        var writer = Task.Run(async () =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                File.AppendAllText(log, "line");
+                await Task.Delay(50);
+            }
+        });
+
+        var created = _temp.File("wanted.txt");
+        try
+        {
+            await WaitFor(() => index.Find(created) is not null);
+        }
+        finally
+        {
+            stop.Cancel();
+            await writer;
+        }
+    }
+
+    [Fact]
+    public void Removing_many_paths_from_a_large_index_is_quick()
+    {
+        const string root = @"C:\data";
+        var index = new FileIndex();
+        index.Upsert(Enumerable.Range(0, 100_000).Select(i =>
+            new IndexEntry($@"{root}\folder {i % 100}\file {i}.txt", root, false, 1, DateTime.UtcNow)));
+        index.Upsert(Enumerable.Range(0, 100).Select(i =>
+            new IndexEntry($@"{root}\folder {i}", root, true, 0, DateTime.UtcNow)));
+        // Mostly temporary files that were never indexed, as when a build cleans up after itself.
+        var gone = Enumerable.Range(0, 3000).Select(i => $@"{root}\scratch\{i}.bin")
+            .Append($@"{root}\folder 7").ToList();
+
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        index.RemoveTrees(gone);
+
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(1), $"Took {clock.Elapsed.TotalMilliseconds:0} ms");
+        Assert.Null(index.Find($@"{root}\folder 7\file 7.txt"));
+        Assert.NotNull(index.Find($@"{root}\folder 8\file 8.txt"));
+        Assert.Equal(100_000 + 100 - 1000 - 1, index.Count);
+    }
+
+    [Fact]
     public async Task Removing_a_folder_forgets_its_files()
     {
         _temp.File("a.txt");
