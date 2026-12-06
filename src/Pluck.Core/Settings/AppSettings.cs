@@ -8,6 +8,7 @@ public sealed class AppSettings
     public string Hotkey { get; set; } = "Ctrl+Space";
     public string TransferHotkey { get; set; } = "Ctrl+Alt+M";
     public bool ExplorerMenu { get; set; }
+    public string Theme { get; set; } = "indigo";
     public List<string> ExcludedApps { get; set; } = [];
     public bool StartWithWindows { get; set; }
 

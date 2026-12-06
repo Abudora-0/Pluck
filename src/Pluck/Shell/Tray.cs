@@ -52,8 +52,8 @@ internal sealed class Tray : IDisposable
 
     private sealed class MenuRenderer() : ToolStripProfessionalRenderer(new Colors())
     {
-        public static readonly Color Text = ColorTranslator.FromHtml("#ECEBFF");
-        private static readonly Color Hover = ColorTranslator.FromHtml("#383C94");
+        public static Color Text => Theme.Current.Text;
+        private static Color Hover => Theme.Current.Hover;
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
@@ -72,8 +72,8 @@ internal sealed class Tray : IDisposable
 
     private sealed class Colors : ProfessionalColorTable
     {
-        private static readonly Color Panel = ColorTranslator.FromHtml("#12144B");
-        private static readonly Color Line = ColorTranslator.FromHtml("#24276B");
+        private static Color Panel => Theme.Current.Panel;
+        private static Color Line => Theme.Current.Border;
 
         public override Color ToolStripDropDownBackground => Panel;
         public override Color MenuBorder => Line;

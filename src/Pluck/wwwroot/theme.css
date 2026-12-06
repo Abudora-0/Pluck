@@ -41,6 +41,12 @@
   --sel-line: #8e90cc;
   --sel-strong: #1e2060;
   --inset: #0a0b2e;
+  --hover: rgba(236, 235, 255, 0.05);
+  --field-select: rgba(58, 43, 214, 0.6);
+  --mark: var(--accent);
+  --logo-rest: #55579a;
+  --logo-mid: #ffd84a;
+  --primary-hover: #ffe27a;
 
   --ui: 'Familjen Grotesk', 'Segoe UI', system-ui, sans-serif;
   --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
@@ -50,8 +56,54 @@
   accent-color: var(--accent);
 }
 
+/* Black and gold. Pages pick it up from the data-theme attribute that theme.js sets. */
+:root[data-theme='gold'] {
+  --ground: #000000;
+  --panel: #0b0a07;
+  --line: #231d0e;
+  --line-2: #3d3216;
+  --line-dash: #5a4b20;
+  --text: #e6c670;
+  --text-2: #c9a95a;
+  --muted: #9a8244;
+  --muted-2: #75632f;
+  --accent: #ffd24d;
+  --accent-ink: #5c3d00;
+  --sel-bg: #f0c24f;
+  --sel-text: #120d00;
+  --sel-muted: #6b5518;
+  --sel-line: #a07f24;
+  --sel-strong: #2a1e03;
+  --inset: #000000;
+  --hover: rgba(255, 210, 77, 0.07);
+  --field-select: rgba(255, 210, 77, 0.28);
+  --mark: #fff0b3;
+  --logo-rest: #7d6a32;
+  --logo-mid: #ffd24d;
+  --primary-hover: #ffe08a;
+}
+
 * {
   box-sizing: border-box;
+}
+
+.logo-rest {
+  fill: var(--logo-rest);
+}
+.logo-mid {
+  fill: var(--logo-mid);
+}
+.line-icon {
+  fill: none;
+  stroke: var(--muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.line-icon.strong {
+  stroke: var(--text-2);
+}
+.line-icon.accent {
+  stroke: var(--accent);
 }
 
 [hidden] {

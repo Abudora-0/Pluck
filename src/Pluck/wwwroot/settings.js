@@ -160,6 +160,9 @@ $('startup').addEventListener('click', () => {
   send({ type: 'startWithWindows', on: $('startup').getAttribute('aria-checked') !== 'true' });
 });
 $('close').addEventListener('click', () => send({ type: 'close' }));
+for (const button of $('themes').children) {
+  button.addEventListener('click', () => send({ type: 'theme', id: button.dataset.themeId }));
+}
 
 host?.addEventListener('message', ({ data }) => {
   if (data.type === 'settings') {
@@ -170,6 +173,7 @@ host?.addEventListener('message', ({ data }) => {
     renderHotkeys();
     $('startup').setAttribute('aria-checked', String(data.startWithWindows));
     $('explorerMenu').setAttribute('aria-checked', String(data.explorerMenu));
+    for (const button of $('themes').children) button.setAttribute('aria-checked', String(button.dataset.themeId === data.theme));
     for (const [name, ids] of Object.entries(hotkeyBoxes)) {
       const problem = data[`${name}Problem`];
       $(ids.problem).textContent = problem ?? '';

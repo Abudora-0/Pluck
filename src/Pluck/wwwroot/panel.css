@@ -58,11 +58,14 @@
   flex: none;
   padding: 18px 20px 14px;
 }
+.search-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
 .search-row {
   margin-top: 8px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line-2);
 }
@@ -125,7 +128,7 @@
   font: inherit;
 }
 .field input::selection {
-  background: rgba(58, 43, 214, 0.6);
+  background: var(--field-select);
   color: transparent;
 }
 .count {
@@ -175,12 +178,6 @@
   background: var(--line);
 }
 
-.group .hint {
-  order: 1;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .row {
   width: 100%;
   display: grid;
@@ -195,7 +192,10 @@
   text-align: left;
 }
 .row:hover {
-  background: rgba(236, 235, 255, 0.05);
+  background: var(--hover);
+}
+.row.bare {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .row > span {
   display: block;
@@ -230,7 +230,7 @@
 }
 mark {
   background: transparent;
-  color: var(--accent);
+  color: var(--mark);
 }
 .path {
   display: flex;
@@ -258,9 +258,7 @@ mark {
 }
 .row > .side {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
+  align-items: center;
 }
 .tag {
   flex: none;
@@ -278,17 +276,6 @@ mark {
   font-size: 12px;
   color: var(--muted);
 }
-.enter {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: var(--inset);
-  color: var(--text);
-  white-space: nowrap;
-}
-
 .row[aria-selected='true'] {
   background: var(--sel-bg);
   color: var(--sel-text);
@@ -331,7 +318,7 @@ mark {
   padding: 10px 8px 0;
 }
 .message .headline mark {
-  color: var(--accent);
+  color: var(--mark);
 }
 .note {
   margin-top: 12px;
@@ -432,7 +419,7 @@ mark {
   background: var(--accent);
 }
 
-/* Save mode has the longest key hints, and four of them must fit in 460px */
+/* Four key hints must fit in 460px */
 .foot.dense {
   font-size: 11px;
 }
@@ -448,23 +435,22 @@ mark {
 
 .saves-as {
   flex: none;
-  margin: 0 20px 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--inset);
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
 }
-.saves-as div:last-child {
-  margin-top: 6px;
+.saves-as .label {
+  flex: none;
+}
+.saves-as .trail {
+  min-width: 0;
   font-family: var(--mono);
   font-size: 13px;
   line-height: 1.4;
-  color: var(--muted);
+  color: var(--text-2);
   overflow-wrap: anywhere;
-}
-.saves-as .file {
-  color: var(--text);
-  border-bottom: 1px solid var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

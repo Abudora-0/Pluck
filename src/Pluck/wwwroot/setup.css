@@ -225,7 +225,7 @@ code {
   color: var(--ground);
 }
 .primary:hover {
-  background: #ffe27a;
+  background: var(--primary-hover);
 }
 .primary:focus-visible {
   outline: 2px solid var(--text);

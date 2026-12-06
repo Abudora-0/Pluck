@@ -30,6 +30,7 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
     private const int Limit = 40;
     private const int RecentCount = 8;
     private const int BrowseLimit = 200;
+    private const int DiskBrowseLimit = 5000;
 
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
@@ -234,7 +235,9 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
     {
         var parent = request.Parent!.TrimEnd('\\');
         var children = index.Snapshot().Where(e =>
-            e.NameStart == parent.Length + 1 && e.Path.StartsWith(parent, StringComparison.OrdinalIgnoreCase));
+            e.NameStart == parent.Length + 1 && e.Path.StartsWith(parent, StringComparison.OrdinalIgnoreCase)).ToList();
+        // A folder found by searching the whole PC is not in the index, so read it from disk.
+        if (children.Count == 0) children = ReadFolder(parent);
 
         List<Candidate> matches;
         int total;
@@ -260,6 +263,20 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
         var groups = new List<SearchGroup>();
         Add(groups, $"Inside {Path.GetFileName(parent)}", matches.Take(BrowseLimit), tokens);
         return new SearchResponse(groups, total);
+    }
+
+    private static List<IndexEntry> ReadFolder(string folder)
+    {
+        var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System };
+        try
+        {
+            return [.. new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options).Take(DiskBrowseLimit).Select(info =>
+                new IndexEntry(info.FullName, folder, info is DirectoryInfo, (info as FileInfo)?.Length ?? 0, info.LastWriteTimeUtc))];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
     }
 
     /// <summary>Pinned and saved-to folders may live outside the index, for example an indexed root itself.</summary>

@@ -18,11 +18,10 @@ internal sealed class WebWindow : Form
     private const int DwmwcpRound = 2;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private static readonly Color PanelColor = ColorTranslator.FromHtml("#12144B");
 
     private readonly bool _floating;
     private readonly Backdrop? _backdrop;
-    private readonly WebView2 _web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = PanelColor };
+    private readonly WebView2 _web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Theme.Current.Panel };
     private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private float _scale = 1;
 
@@ -33,7 +32,7 @@ internal sealed class WebWindow : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         AutoScaleMode = AutoScaleMode.None;
-        BackColor = PanelColor;
+        BackColor = Theme.Current.Panel;
         ShowInTaskbar = !floating;
         Controls.Add(_web);
         if (floating)
@@ -41,6 +40,14 @@ internal sealed class WebWindow : Form
             _backdrop = new Backdrop();
             Owner = _backdrop;
         }
+        Theme.Changed += OnThemeChanged;
+    }
+
+    private void OnThemeChanged()
+    {
+        BackColor = Theme.Current.Panel;
+        _web.DefaultBackgroundColor = Theme.Current.Panel;
+        Post(new { type = "theme", theme = Theme.Current.Id });
     }
 
     public event Action<JsonElement>? Message;
@@ -101,7 +108,8 @@ internal sealed class WebWindow : Form
             Log.Write($"WebView2 process failed: {e.ProcessFailedKind}");
             if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) core.Reload();
         };
-        core.Navigate(Origin + page);
+        // The page paints in the right colours from its first frame, so the theme goes in the address.
+        core.Navigate($"{Origin}{page}?theme={Theme.Current.Id}");
     }
 
     public void Post(object message)
@@ -191,6 +199,7 @@ internal sealed class WebWindow : Form
     {
         if (disposing)
         {
+            Theme.Changed -= OnThemeChanged;
             _web.Dispose();
             Owner = null;
             _backdrop?.Dispose();

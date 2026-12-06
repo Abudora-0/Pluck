@@ -49,6 +49,7 @@ internal sealed class AppController : ApplicationContext
         _ui = ui;
         _firstRun = !_settingsStore.Exists;
         _settings = _settingsStore.Load(() => new AppSettings { Folders = [.. AppPaths.DefaultFolders()] });
+        Theme.Set(_settings.Theme);
         if (_firstRun)
         {
             // The installer may already have set these up.

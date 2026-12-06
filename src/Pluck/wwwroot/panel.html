@@ -5,6 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
   <title>Pluck</title>
   <link rel="icon" href="data:,">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="panel.css">
 </head>
@@ -12,9 +13,9 @@
   <header class="bar">
     <div class="brand">
       <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="6" y="9" width="28" height="8" rx="4" fill="#55579A"/>
-        <rect x="14" y="20" width="30" height="8" rx="4" fill="#FFD84A"/>
-        <rect x="6" y="31" width="22" height="8" rx="4" fill="#55579A"/>
+        <rect x="6" y="9" width="28" height="8" rx="4" class="logo-rest"/>
+        <rect x="14" y="20" width="30" height="8" rx="4" class="logo-mid"/>
+        <rect x="6" y="31" width="22" height="8" rx="4" class="logo-rest"/>
       </svg>
       <span>Pluck</span>
     </div>
@@ -31,14 +32,17 @@
       <input class="saving-input" id="savingInput" aria-label="File name" spellcheck="false" hidden>
       <button type="button" class="icon-button" id="rename" aria-label="Rename file">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M3 13l.6-2.8L10.8 3a1.3 1.3 0 011.9 0l.3.3a1.3 1.3 0 010 1.9L5.8 12.4 3 13z" stroke="#CFCFF5" stroke-width="1.3" stroke-linejoin="round"/>
+          <path class="line-icon strong" d="M3 13l.6-2.8L10.8 3a1.3 1.3 0 011.9 0l.3.3a1.3 1.3 0 010 1.9L5.8 12.4 3 13z" stroke-width="1.3"/>
         </svg>
       </button>
     </div>
   </section>
 
   <section class="search" id="search">
-    <div class="label" id="searchLabel">Find a file</div>
+    <div class="search-head">
+      <div class="label" id="searchLabel">Find a file</div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
     <div class="search-row">
       <div class="field">
         <div class="mirror" id="mirror"><span id="typed"></span></div>
@@ -47,7 +51,6 @@
         <span class="placeholder" id="placeholder">type a name</span>
         <input id="query" autocomplete="off" spellcheck="false" aria-labelledby="searchLabel" aria-controls="body">
       </div>
-      <span class="count" id="count" aria-live="polite"></span>
     </div>
   </section>
 
@@ -62,8 +65,8 @@
   <div class="notice" id="notice" role="alert" hidden></div>
 
   <div class="saves-as" id="savesAs" hidden>
-    <div class="label" id="savesAsLabel">Saves as</div>
-    <div><span id="savesAsFolder"></span><span class="file" id="savesAsFile"></span></div>
+    <span class="label" id="savesAsLabel">Saves to</span>
+    <span class="trail" id="savesAsFolder"></span>
   </div>
 
   <footer class="foot" id="foot"></footer>

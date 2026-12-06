@@ -63,10 +63,10 @@ internal sealed class Backdrop : Form
             DrawShadow(g, body, margin - Drop * scale, scale);
 
             using var outline = Shapes.Rounded(body, Radius * scale);
-            using var border = new SolidBrush(ColorTranslator.FromHtml("#24276B"));
+            using var border = new SolidBrush(Theme.Current.Border);
             g.FillPath(border, outline);
             using var inner = Shapes.Rounded(RectangleF.Inflate(body, -scale, -scale), (Radius - 1) * scale);
-            using var fill = new SolidBrush(ColorTranslator.FromHtml("#12144B"));
+            using var fill = new SolidBrush(Theme.Current.Panel);
             g.FillPath(fill, inner);
         }
         Present(bitmap, panel.Left - margin, panel.Top - margin);

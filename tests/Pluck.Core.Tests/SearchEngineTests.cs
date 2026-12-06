@@ -158,6 +158,20 @@ public sealed class SearchEngineTests : IDisposable
     }
 
     [Fact]
+    public void Browsing_a_folder_outside_the_index_reads_it_from_disk()
+    {
+        var outside = System.IO.Path.Combine(_temp.Path, "Projects");
+        Directory.CreateDirectory(System.IO.Path.Combine(outside, "Alpha"));
+        Directory.CreateDirectory(System.IO.Path.Combine(outside, "Beta"));
+        File.WriteAllText(System.IO.Path.Combine(outside, "notes.txt"), "x");
+
+        var request = new SearchRequest("", "a") { Folders = true, Action = PickAction.Save, Parent = outside };
+
+        Assert.Equal(["Projects", "Alpha", "Beta"], Names(_engine.Search(request)));
+        Assert.Equal(["notes.txt"], Names(_engine.Search(request with { Folders = false })));
+    }
+
+    [Fact]
     public void Searching_200k_entries_stays_within_the_keystroke_budget()
     {
         string[] words = ["report", "invoice", "photo", "draft", "notes", "budget", "scan", "meeting"];

@@ -11,7 +11,7 @@ namespace Pluck.Settings;
 internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2Environment> environment)
 {
     private const int Width = 480;
-    private const int Height = 860;
+    private const int Height = 960;
 
     private WebWindow? _window;
 
@@ -70,6 +70,7 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
             transferHotkey = settings.TransferHotkey,
             transferHotkeyProblem = TransferHotkeyProblem,
             explorerMenu = settings.ExplorerMenu,
+            theme = settings.Theme,
             excluded = settings.ExcludedApps,
             startWithWindows = settings.StartWithWindows,
         });
@@ -129,6 +130,11 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
             case "explorerMenu":
                 settings.ExplorerMenu = message.GetProperty("on").GetBoolean();
                 ExplorerMenu.Set(settings.ExplorerMenu);
+                Apply(null);
+                break;
+            case "theme" when Theme.IsKnown(Text("id")):
+                settings.Theme = Text("id");
+                Theme.Set(settings.Theme);
                 Apply(null);
                 break;
             case "listApps":

@@ -218,3 +218,79 @@ h3 {
   font-weight: 600;
 }
 
+.themes {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+}
+.theme:hover {
+  border-color: var(--muted-2);
+}
+.theme[aria-checked='true'] {
+  border-color: var(--accent);
+}
+.theme-name {
+  padding: 0 2px 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+/* Each swatch shows its own theme, whichever one is in use */
+.swatch {
+  position: relative;
+  display: block;
+  height: 58px;
+  border-radius: 8px;
+  background: var(--swatch-ground);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.swatch::before {
+  content: '';
+  position: absolute;
+  inset: 9px 9px auto;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--swatch-row);
+}
+.swatch::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  bottom: 11px;
+  width: 52%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--swatch-text);
+}
+.swatch i {
+  position: absolute;
+  right: 11px;
+  bottom: 9px;
+  width: 8px;
+  height: 11px;
+  background: var(--swatch-accent);
+}
+.swatch.indigo {
+  --swatch-ground: #12144b;
+  --swatch-row: #ecebff;
+  --swatch-text: #a9ace0;
+  --swatch-accent: #ffd84a;
+}
+.swatch.gold {
+  --swatch-ground: #0b0a07;
+  --swatch-row: #f0c24f;
+  --swatch-text: #c9a95a;
+  --swatch-accent: #ffd24d;
+}

@@ -119,7 +119,7 @@ function renderFileName() {
   const name = state.fileName || 'No file name yet';
   const dot = state.fileName.lastIndexOf('.');
   // With extensions hidden in Explorer, the dialog's file type says what will be added.
-  const extension = dot > 0 ? state.fileName.slice(dot + 1) : state.typeExtension;
+  const extension = dot > 0 ? '' : state.typeExtension;
   $('savingName').textContent = name;
   $('savingExt').textContent = extension.toUpperCase();
   $('savingExt').hidden = !extension;
@@ -159,25 +159,21 @@ function renderRows(isEmpty) {
     const invite = rows().length > 0 ? 'Start typing, or take a recent one.' : 'Start typing to find it.';
     body.append(el('div', 'headline invite', invite));
   }
+  // Last used only means something in a list nobody has searched or opened yet.
+  const showWhen = !state.results.query && !parent();
+  // A lone group of results needs no heading above it. The search label already says where we are.
+  const heading = state.results.groups.length > 1 || state.everywhere || (!state.results.query && !parent());
   let index = 0;
   for (const group of state.results.groups) {
-    const heading = el('div', 'group label', group.label);
-    if (isSave() && index === 0) heading.append(pinHint());
-    body.append(heading);
-    for (const row of group.rows) body.append(rowElement(row, index++, compact));
+    if (heading) body.append(el('div', 'group label', group.label));
+    for (const row of group.rows) body.append(rowElement(row, index++, compact, showWhen));
   }
   scrollToSelection();
 }
 
-function pinHint() {
-  const hint = el('span', 'hint');
-  hint.append(el('kbd', '', 'Ctrl P'), current()?.pinned ? ' unpin' : ' pin');
-  return hint;
-}
-
-function rowElement(row, index, compact) {
+function rowElement(row, index, compact, showWhen) {
   const selected = index === state.selected;
-  const button = el('button', compact ? 'row compact' : 'row');
+  const button = el('button', ['row', compact ? 'compact' : '', showWhen ? '' : 'bare'].join(' ').replace(/\s+/g, ' ').trim());
   button.type = 'button';
   button.tabIndex = -1;
   button.title = row.path;
@@ -199,22 +195,17 @@ function rowElement(row, index, compact) {
 
   const main = el('span', 'main');
   main.append(name, path);
-  button.append(el('span', 'rail', row.when), main);
-  if (!compact) button.append(sideElement(row, selected));
+  if (showWhen) button.append(el('span', 'rail', row.when));
+  button.append(main);
+  if (!compact) button.append(sideElement(row));
   return button;
 }
 
-function sideElement(row, selected) {
+/** Only what the footer cannot say: a pinned folder, or how big a file is. */
+function sideElement(row) {
   const side = el('span', 'side');
-  if (isSave()) {
-    if (row.pinned) side.append(el('span', 'tag', 'Pinned'));
-    else if (row.saves > 0) side.append(el('span', 'tag', isTransfer() ? (row.saves === 1 ? '1 use' : `${row.saves} uses`) : (row.saves === 1 ? '1 save' : `${row.saves} saves`)));
-    if (selected) side.append(el('span', 'enter', `↵ ${enterVerb()}`));
-    return side;
-  }
-  if (!row.isFolder && row.ext) side.append(el('span', 'tag', row.ext));
-  if (selected) side.append(el('span', 'enter', row.isFolder ? '↵ Go' : '↵ Enter'));
-  else if (row.size) side.append(el('span', 'size', row.size));
+  if (row.pinned) side.append(el('span', 'tag', 'Pinned'));
+  else if (!row.isFolder && row.size) side.append(el('span', 'size', row.size));
   return side;
 }
 
@@ -313,14 +304,9 @@ function renderSavesAs() {
   const row = isSave() && state.results?.state !== 'none' ? current() : undefined;
   $('savesAs').hidden = !row;
   if (!row) return;
-  $('savesAsFolder').textContent = `${shortTrail(row.trail)} › `;
-  if (isTransfer()) {
-    $('savesAsLabel').textContent = state.transfer.copy ? 'Copies to' : 'Moves to';
-    $('savesAsFile').textContent = transferSummary();
-    return;
-  }
-  $('savesAsLabel').textContent = state.fileName ? 'Saves as' : 'Goes to';
-  $('savesAsFile').textContent = state.fileName || 'name it in the dialog';
+  $('savesAsFolder').textContent = shortTrail(row.trail);
+  if (isTransfer()) $('savesAsLabel').textContent = state.transfer.copy ? 'Copies to' : 'Moves to';
+  else $('savesAsLabel').textContent = state.fileName ? 'Saves to' : 'Goes to';
 }
 
 /** The end of a deep path says the most, so earlier folders give way first. */
@@ -342,15 +328,15 @@ function renderFooter(view) {
     hints = [key('⌫', 'edit'), key('Esc', 'dismiss')];
   } else if (isTransfer()) {
     const [first, second] = state.transfer.copy ? ['copy', 'move'] : ['move', 'copy'];
-    hints = [key('↑↓', 'choose'), key('↵', first), key('Ctrl ↵', second), key('→', 'open'), key('Esc', 'dismiss')];
+    hints = [key('↵', first), key('Ctrl ↵', second), key('⇧ ↵', 'open'), key('Esc', 'dismiss')];
   } else if (isSave()) {
-    hints = [key('↑↓', 'move'), key('↵', enterVerb().toLowerCase()), key('→', 'open folder'), key('Esc', 'dismiss')];
+    hints = [key('↵', enterVerb().toLowerCase()), key('⇧ ↵', 'open'), key('Ctrl P', current()?.pinned ? 'unpin' : 'pin'), key('Esc', 'dismiss')];
   } else if (state.folders) {
-    hints = [key('↑↓', 'move'), key('↵', 'go'), key('→', 'open'), key('Tab', 'files'), key('Esc', 'dismiss')];
+    hints = [key('↵', 'go'), key('⇧ ↵', 'open'), key('Tab', 'files'), key('Esc', 'dismiss')];
   } else {
-    hints = [key('↑↓', 'move'), key('↵', 'pluck'), key('Tab', 'folders'), key('Esc', 'dismiss')];
+    hints = [key('↵', 'pluck'), key('⇧ ↵', 'folder'), key('Tab', 'folders'), key('Esc', 'dismiss')];
   }
-  $('foot').classList.toggle('dense', hints.length > 4 || (isSave() && hints.length > 3));
+  $('foot').classList.add('dense');
   $('foot').replaceChildren(...hints);
 }
 
@@ -380,21 +366,32 @@ function page(direction) {
   select(Math.min(Math.max(state.selected + direction * step, 0), rows().length - 1));
 }
 
+/** Enter can beat the results of the last keystroke. Wait for them instead of acting on a stale row. */
+function whenCurrent(action) {
+  if (state.results?.seq !== state.seq) state.pendingEnter = action;
+  else action();
+}
+
 function pick(alternate = false) {
-  // Enter can beat the results of the last keystroke. Wait for them instead of picking a stale row.
-  if (state.results?.seq !== state.seq) {
-    state.pendingEnter = { alternate };
-    return;
-  }
-  const row = current();
-  if (!row) return;
-  // Ctrl+Enter does the other thing: copy instead of move, or for a file, go to its folder.
-  if (isTransfer()) {
-    send({ type: 'pick', path: row.path, copy: state.transfer.copy !== alternate });
-    return;
-  }
-  const around = alternate && !isSave();
-  send({ type: 'pick', path: around ? row.path.slice(0, row.path.lastIndexOf('\\') + 1) : row.path });
+  whenCurrent(() => {
+    const row = current();
+    if (!row) return;
+    // Ctrl+Enter does the other thing: copy instead of move, or for a file, go to its folder.
+    if (isTransfer()) {
+      send({ type: 'pick', path: row.path, copy: state.transfer.copy !== alternate });
+      return;
+    }
+    const around = alternate && !isSave();
+    send({ type: 'pick', path: around ? row.path.slice(0, row.path.lastIndexOf('\\') + 1) : row.path });
+  });
+}
+
+/** Shift+Enter: look inside the selected folder, or for a file, at the folder it is in. */
+function browse() {
+  whenCurrent(() => {
+    const row = current();
+    if (row) openFolder(row);
+  });
 }
 
 function searchEverywhere() {
@@ -421,10 +418,10 @@ function setFilter(filter) {
   query.focus();
 }
 
-function openFolder() {
-  const row = current();
-  if (!row?.isFolder || row.path === parent()) return false;
-  state.parents.push(row.path);
+function openFolder(row) {
+  const folder = row.isFolder ? row.path : row.path.slice(0, row.path.lastIndexOf('\\'));
+  if (!folder || folder === parent()) return false;
+  state.parents.push(folder);
   state.everywhere = false;
   query.value = '';
   refresh();
@@ -488,7 +485,9 @@ function onKey(event) {
     page(key === 'PageDown' ? 1 : -1);
   } else if (key === 'Enter') {
     event.preventDefault();
-    if (!event.repeat) pick(event.ctrlKey);
+    if (event.repeat) return;
+    if (event.shiftKey) browse();
+    else pick(event.ctrlKey);
   } else if (key === 'Tab') {
     event.preventDefault();
     if (state.results?.state === 'none' && !state.everywhere) searchEverywhere();
@@ -504,7 +503,7 @@ function onKey(event) {
     const row = current();
     if (isSave() && row) send({ type: 'pin', path: row.path });
   } else if (key === 'ArrowRight' && (isSave() || state.folders) && query.selectionStart === query.value.length) {
-    if (openFolder()) event.preventDefault();
+    if (current()?.isFolder && openFolder(current())) event.preventDefault();
   } else if ((key === 'ArrowLeft' || key === 'Backspace') && query.value === '') {
     if (leaveFolder()) event.preventDefault();
   }
@@ -549,9 +548,9 @@ function onResults(message) {
   render();
   if (again) body.scrollTop = top;
   if (state.pendingEnter && !message.searching) {
-    const { alternate } = state.pendingEnter;
+    const run = state.pendingEnter;
     state.pendingEnter = null;
-    pick(alternate);
+    run();
   }
 }
 

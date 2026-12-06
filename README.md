@@ -45,6 +45,7 @@ Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downl
 | Ctrl+Enter | Open mode: move the dialog to the folder of the selected file without picking it |
 | Tab | Open mode: switch between files and folders. With no results: search every local drive |
 | Right arrow | Open the selected folder (Save mode and the folders view in Open mode) |
+| Shift+Enter | Look inside the selected folder, even from the middle of a typed name. On a file, show the files beside it. Ctrl+Shift+Enter does the same |
 | Left arrow or Backspace on an empty search | Leave the folder |
 | Ctrl+N | Add a folder to the index |
 | Ctrl+P | Save mode: pin or unpin the selected folder |
@@ -53,6 +54,8 @@ Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downl
 | Ctrl+Space | On a dialog: bring the panel back or focus it. In the panel: hide it |
 
 Ctrl+Space is only registered while a file dialog or the panel is active, so it keeps its usual meaning everywhere else. You can change it in Settings.
+
+Settings also has a Theme choice, Indigo or Black and gold, and it applies at once.
 
 ## Moving and copying files
 
@@ -79,7 +82,7 @@ The panel is drawn with WebView2, which would otherwise talk to Microsoft in the
 
 Everything is in `%LOCALAPPDATA%\Pluck`:
 
-- `settings.json` holds your indexed folders, hotkeys, excluded apps, the right-click entry and the start with Windows setting
+- `settings.json` holds your indexed folders, hotkeys, excluded apps, theme, the right-click entry and the start with Windows setting
 - `index.db` holds the file index, pick history and pins
 - `pluck.log` records detected dialogs and errors
 - `WebView2\` is the browser profile used by the panel
