@@ -49,7 +49,13 @@ internal sealed class AppController : ApplicationContext
         _ui = ui;
         _firstRun = !_settingsStore.Exists;
         _settings = _settingsStore.Load(() => new AppSettings { Folders = [.. AppPaths.DefaultFolders()] });
-        if (_firstRun) _settingsStore.Save(_settings);
+        if (_firstRun)
+        {
+            // The installer may already have set these up.
+            _settings.StartWithWindows = StartWithWindows.IsOn;
+            _settings.ExplorerMenu = ExplorerMenu.IsOn;
+            _settingsStore.Save(_settings);
+        }
 
         _store = new IndexStore(AppPaths.Database);
         _usage = new UsageBook(_store);
@@ -69,7 +75,7 @@ internal sealed class AppController : ApplicationContext
 
     // The windows only show local files, so the browser behind them gets no way out: its background
     // services are off, and any request that is still made fails to resolve.
-    private const string OfflineBrowser =
+    internal const string OfflineBrowser =
         "--disable-features=msSmartScreenProtection --disable-background-networking --disable-component-update " +
         "--disable-domain-reliability --disable-sync --no-pings --no-proxy-server " +
         "--host-resolver-rules=\"MAP * ~NOTFOUND\"";

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Pluck Setup</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <header class="bar title-bar">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="6" y="9" width="28" height="8" rx="4" fill="#55579A"/>
+        <rect x="14" y="20" width="30" height="8" rx="4" fill="#FFD84A"/>
+        <rect x="6" y="31" width="22" height="8" rx="4" fill="#55579A"/>
+      </svg>
+      <span>Pluck</span>
+    </div>
+    <div class="title-side">
+      <div class="context"><span id="context">Setup</span></div>
+      <button type="button" class="close" id="close" aria-label="Close setup">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#A9ACE0" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage scroll">
+    <div id="form" class="view">
+      <h1 class="headline" id="title">Install Pluck</h1>
+      <p class="lede" id="lede"></p>
+      <p class="running" id="running" hidden>Pluck is running. Setup will close it first.</p>
+
+      <section class="step" id="whereStep">
+        <span class="number">01</span>
+        <div>
+          <h2 id="whereTitle">Install location</h2>
+          <div class="where">
+            <code id="where"></code>
+            <button type="button" class="secondary" id="change">Change</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="optionsStep">
+        <span class="number">02</span>
+        <div>
+          <h2>Options</h2>
+          <div class="option">
+            <div><h3>Start with Windows</h3><p>Runs quietly in the tray after sign-in.</p></div>
+            <button type="button" class="switch" data-flag="startup" role="switch" aria-checked="true" aria-label="Start with Windows"><span></span></button>
+          </div>
+          <div class="option">
+            <div><h3>Desktop shortcut</h3><p>Pluck is always in the Start menu.</p></div>
+            <button type="button" class="switch" data-flag="desktop" role="switch" aria-checked="false" aria-label="Desktop shortcut"><span></span></button>
+          </div>
+          <div class="option">
+            <div><h3>Right-click menu</h3><p>Adds Move or copy with Pluck to File Explorer.</p></div>
+            <button type="button" class="switch" data-flag="menu" role="switch" aria-checked="false" aria-label="Add Pluck to the right-click menu"><span></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="dataStep" hidden>
+        <span class="number">01</span>
+        <div>
+          <h2>Your data</h2>
+          <div class="option">
+            <div><h3>Also delete my history and settings</h3><p>Keep them if you may install Pluck again.</p></div>
+            <button type="button" class="switch" data-flag="removeData" role="switch" aria-checked="false" aria-label="Also delete my history and settings"><span></span></button>
+          </div>
+          <code class="data" id="dataPath"></code>
+        </div>
+      </section>
+    </div>
+
+    <div id="working" class="view" hidden>
+      <h1 class="headline" id="workingTitle">Installing Pluck</h1>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><span id="fill"></span></div>
+      <p class="progress"><span id="step">Starting</span><span id="percent">0%</span></p>
+    </div>
+
+    <div id="finished" class="view" hidden>
+      <h1 class="headline" id="doneTitle">Pluck is ready</h1>
+      <p class="lede" id="doneLede"></p>
+      <ul class="tips" id="tips">
+        <li><span class="number">01</span><p>Open any file dialog and the panel appears beside it. Ctrl+Space brings it back.</p></li>
+        <li><span class="number">02</span><p>In File Explorer, select files and press Ctrl+Alt+M to move or copy them.</p></li>
+        <li><span class="number">03</span><p>Pluck lives in the tray, by the clock. Right-click it for Settings.</p></li>
+      </ul>
+      <div class="option launch" id="launchRow">
+        <div><h3>Open Pluck now</h3></div>
+        <button type="button" class="switch" data-flag="launch" role="switch" aria-checked="true" aria-label="Open Pluck now"><span></span></button>
+      </div>
+    </div>
+
+    <div id="failed" class="view" hidden>
+      <h1 class="headline">Setup stopped</h1>
+      <p class="lede">Setup could not finish. This is what Windows said:</p>
+      <code class="error" id="error"></code>
+    </div>
+  </main>
+
+  <footer class="actions">
+    <span class="hint" id="hint"></span>
+    <div class="buttons">
+      <button type="button" class="secondary" id="cancel">Cancel</button>
+      <button type="button" class="primary" id="go">Install</button>
+    </div>
+  </footer>
+
+  <script src="setup.js"></script>
+</body>
+</html>

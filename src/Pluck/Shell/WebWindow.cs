@@ -65,7 +65,7 @@ internal sealed class WebWindow : Form
         }
     }
 
-    public async Task LoadPage(CoreWebView2Environment environment, string page)
+    public async Task LoadPage(CoreWebView2Environment environment, string page, string? root = null)
     {
         _ = Handle;
         await _web.EnsureCoreWebView2Async(environment);
@@ -86,7 +86,7 @@ internal sealed class WebWindow : Form
         settings.AreDevToolsEnabled = false;
 #endif
 
-        core.SetVirtualHostNameToFolderMapping("pluck.example", AppPaths.Web, CoreWebView2HostResourceAccessKind.DenyCors);
+        core.SetVirtualHostNameToFolderMapping("pluck.example", root ?? AppPaths.Web, CoreWebView2HostResourceAccessKind.DenyCors);
         core.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith(Origin, StringComparison.OrdinalIgnoreCase);
         core.NewWindowRequested += (_, e) => e.Handled = true;
         core.WebMessageReceived += (_, e) =>

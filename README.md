@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffd84a?style=flat-square&labelColor=12144b" alt="Website"></a>
-  <img src="https://img.shields.io/badge/version-0.2.0-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.2.0">
+  <img src="https://img.shields.io/badge/version-0.2.1-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.2.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3a2bd6?style=flat-square&labelColor=12144b" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-10-3a2bd6?style=flat-square&labelColor=12144b" alt=".NET 10">
   <img src="https://img.shields.io/badge/telemetry-none-3a2bd6?style=flat-square&labelColor=12144b" alt="No telemetry">
@@ -26,12 +26,13 @@ Your files stay on your PC. Pluck makes no network calls and has no telemetry.
 
 | Build | Size | Needs |
 | --- | --- | --- |
-| [Standalone](https://pluck-ochre.vercel.app/downloads/Pluck-0.2.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Start here. |
-| [Small](https://pluck-ochre.vercel.app/downloads/Pluck-0.2.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| [Installer](https://pluck-ochre.vercel.app/downloads/Pluck-Setup-0.2.1-win-x64.exe) | 68 MB | Nothing extra. Start here. |
+| [Standalone zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.2.1-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
+| [Small zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.2.1-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
 
-Unzip either one and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
+The installer puts Pluck in `%LOCALAPPDATA%\Programs\Pluck` for you only, so Windows does not ask for administrator rights. It adds a Start menu shortcut and an entry in Installed apps, and running it again updates Pluck and keeps your settings. To remove Pluck, use Installed apps, or run `Pluck.exe --uninstall` from the install folder. For a zip, unzip it anywhere and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
 
-The same zips are attached to each [GitHub release](https://github.com/Abudora-0/Pluck/releases), with SHA-256 checksums on the website and in the release notes.
+The same files are attached to each [GitHub release](https://github.com/Abudora-0/Pluck/releases), with SHA-256 checksums on the website and in the release notes.
 
 ## Using it
 
@@ -127,6 +128,12 @@ To make a copy you can keep outside the source folder:
 dotnet publish src/Pluck -c Release -r win-x64 --self-contained false -o publish
 ```
 
+The installer is the standalone build with the app's pages packed inside it. Publish it, then rename `Pluck.exe` to `Pluck-Setup-<version>-win-x64.exe`. The name is what makes it run as Setup, and it installs per user with no administrator rights. The installed copy removes itself with `Pluck.exe --uninstall`.
+
+```powershell
+dotnet publish src/Pluck -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Installer=true -o dist/setup
+```
+
 Unit tests:
 
 ```powershell
@@ -142,7 +149,7 @@ dotnet run --project tests/Pluck.DialogTests
 ## Project layout
 
 - `src/Pluck.Core` has the index, folder watching, fuzzy search, ranking, history and settings, with no UI
-- `src/Pluck` has the tray app, dialog detection and filling, and the WebView2 panel and settings windows in `wwwroot`
+- `src/Pluck` has the tray app, dialog detection and filling, the installer in `Setup`, and the WebView2 panel, settings and setup windows in `wwwroot`
 - `tests` has the unit tests and the dialog tests
 - `site` is the landing page, plain HTML, CSS and JavaScript
 

@@ -1,3 +1,5 @@
+using Pluck.Setup;
+
 namespace Pluck;
 
 internal static class Program
@@ -5,6 +7,16 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        if (DetectSetup(args) is { } setup)
+        {
+            // Setup runs next to a Pluck that is already running, so it takes no part in the single-instance rules below.
+            ApplicationConfiguration.Initialize();
+            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+            var directory = args.SkipWhile(a => a != "--dir").Skip(1).FirstOrDefault();
+            Application.Run(new SetupController(setup, directory));
+            return;
+        }
+
         using var single = new Mutex(initiallyOwned: true, @"Local\Pluck", out var isFirst);
         using var secondLaunch = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Pluck.Settings");
         using var transferLaunch = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Pluck.Transfer");
@@ -31,5 +43,14 @@ internal static class Program
         Application.Run(app);
         wait.Unregister(null);
         transferWait.Unregister(null);
+    }
+
+    /// <summary>The download is named Pluck-Setup-... and installs itself. The installed copy removes itself with --uninstall.</summary>
+    private static SetupMode? DetectSetup(string[] args)
+    {
+        if (args.Contains("--uninstall")) return SetupMode.Uninstall;
+        return Path.GetFileName(Environment.ProcessPath)?.StartsWith("Pluck-Setup", StringComparison.OrdinalIgnoreCase) == true
+            ? SetupMode.Install
+            : null;
     }
 }

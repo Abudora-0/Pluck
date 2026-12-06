@@ -7,6 +7,7 @@
     <UseWPF>true</UseWPF>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>Pluck</AssemblyName>
+    <ApplicationIcon>Pluck.ico</ApplicationIcon>
     <RootNamespace>Pluck</RootNamespace>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -22,6 +23,14 @@
   <ItemGroup>
     <Content Include="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- dotnet publish -p:Installer=true makes the Setup build: the app's pages ride inside the exe, which installs itself. -->
+  <Target Name="PackPages" BeforeTargets="AssignTargetPaths" Condition="'$(Installer)' == 'true'">
+    <ZipDirectory SourceDirectory="$(MSBuildProjectDirectory)\wwwroot" DestinationFile="$(IntermediateOutputPath)payload.zip" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)payload.zip" LogicalName="payload.zip" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Pluck.DialogTests" />
