@@ -26,7 +26,7 @@ Your files stay on your PC. Pluck makes no network calls and has no telemetry.
 
 | Build | Size | Needs |
 | --- | --- | --- |
-| [Standalone](https://pluck-ochre.vercel.app/downloads/Pluck-0.2.0-win-x64-standalone.zip) | 62 MB | Nothing extra. Start here. |
+| [Standalone](https://pluck-ochre.vercel.app/downloads/Pluck-0.2.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Start here. |
 | [Small](https://pluck-ochre.vercel.app/downloads/Pluck-0.2.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) |
 
 Unzip either one and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
