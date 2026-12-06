@@ -11,15 +11,17 @@ namespace Pluck.Settings;
 internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2Environment> environment)
 {
     private const int Width = 480;
-    private const int Height = 712;
+    private const int Height = 860;
 
     private WebWindow? _window;
 
     public string? HotkeyProblem { get; set; }
+    public string? TransferHotkeyProblem { get; set; }
 
     public event Action? AddFolderRequested;
     public event Action? FoldersChanged;
     public event Action? HotkeyChanged;
+    public event Action? TransferHotkeyChanged;
     public event Action? Changed;
 
     public IWin32Window? Window => _window;
@@ -65,6 +67,9 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
             folders = settings.Folders,
             hotkey = settings.Hotkey,
             hotkeyProblem = HotkeyProblem,
+            transferHotkey = settings.TransferHotkey,
+            transferHotkeyProblem = TransferHotkeyProblem,
+            explorerMenu = settings.ExplorerMenu,
             excluded = settings.ExcludedApps,
             startWithWindows = settings.StartWithWindows,
         });
@@ -101,6 +106,30 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
                     HotkeyProblem = "Use Ctrl, Alt or Win together with another key, or a function key.";
                     Send();
                 }
+                break;
+            case "transferHotkey":
+                var chosen = HotkeySpec.TryParse(Text("text"));
+                if (chosen is null)
+                {
+                    TransferHotkeyProblem = "Use Ctrl, Alt or Win together with another key, or a function key.";
+                    Send();
+                }
+                else if (chosen.Text == settings.Hotkey)
+                {
+                    TransferHotkeyProblem = "That is already the summon hotkey.";
+                    Send();
+                }
+                else
+                {
+                    settings.TransferHotkey = chosen.Text;
+                    TransferHotkeyProblem = null;
+                    Apply(TransferHotkeyChanged);
+                }
+                break;
+            case "explorerMenu":
+                settings.ExplorerMenu = message.GetProperty("on").GetBoolean();
+                ExplorerMenu.Set(settings.ExplorerMenu);
+                Apply(null);
                 break;
             case "listApps":
                 _window?.Post(new { type = "apps", apps = RunningApps() });

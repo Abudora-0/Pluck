@@ -437,6 +437,15 @@ mark {
   font-size: 11px;
 }
 
+.notice {
+  flex: none;
+  margin: 0 20px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
 .saves-as {
   flex: none;
   margin: 0 20px 14px;

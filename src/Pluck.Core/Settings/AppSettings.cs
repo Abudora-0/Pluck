@@ -6,6 +6,8 @@ public sealed class AppSettings
 {
     public List<string> Folders { get; set; } = [];
     public string Hotkey { get; set; } = "Ctrl+Space";
+    public string TransferHotkey { get; set; } = "Ctrl+Alt+M";
+    public bool ExplorerMenu { get; set; }
     public List<string> ExcludedApps { get; set; } = [];
     public bool StartWithWindows { get; set; }
 

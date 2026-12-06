@@ -3,6 +3,7 @@ using Pluck.Core.Dialogs;
 using Pluck.Core.History;
 using Pluck.Core.Indexing;
 using Pluck.Core.Search;
+using Pluck.Core.Transfers;
 using Pluck.Dialogs;
 using Pluck.Interop;
 using Pluck.Shell;
@@ -29,6 +30,7 @@ internal sealed class PanelController(
     public bool Owns(nint hwnd) => window.Owns(hwnd);
 
     public event Action<DialogSession, string, bool>? Picked;
+    public event Action<DialogSession, string, bool>? Transferred;
     public event Action? Dismissed;
     public event Action? AddFolderRequested;
 
@@ -119,8 +121,17 @@ internal sealed class PanelController(
             typeExtension = DialogRules.TypeExtension(info.FileType),
             filter = filter.ToString().ToLowerInvariant(),
             parent,
+            transfer = session.Transfer is { } transfer ? Describe(transfer) : null,
         });
     }
+
+    private static object Describe(TransferSource transfer) => new
+    {
+        count = transfer.Items.Count,
+        names = transfer.Items.Take(2).Select(Path.GetFileName),
+        source = Path.GetFileName(transfer.Folder.TrimEnd('\\')) is { Length: > 0 } name ? name : transfer.Folder,
+        copy = transfer.CopyByDefault,
+    };
 
     /// <summary>The name may have been typed in the dialog while the panel was away.</summary>
     private void PostFileName(DialogSession session)
@@ -153,6 +164,10 @@ internal sealed class PanelController(
                 _lastQuery = message;
                 Run(message);
                 break;
+            case "pick" when Session is { Transfer: { } transfer } session:
+                PickDestination(session, transfer, message.GetProperty("path").GetString()!,
+                    message.TryGetProperty("copy", out var copy) && copy.GetBoolean());
+                break;
             case "pick" when Session is { } session:
                 Pick(session, message.GetProperty("path").GetString()!);
                 break;
@@ -182,6 +197,23 @@ internal sealed class PanelController(
             return;
         }
         Picked?.Invoke(session, path, isFolder);
+    }
+
+    private void PickDestination(DialogSession session, TransferSource transfer, string folder, bool copy)
+    {
+        if (!Directory.Exists(folder))
+        {
+            window.Post(new { type = "refresh" });
+            return;
+        }
+        var notice = TransferPlan.Check(transfer.Items, folder, copy) switch
+        {
+            TransferProblem.AlreadyThere => "Already in that folder. Pick another.",
+            TransferProblem.InsideItself => "A folder can't go inside itself. Pick another.",
+            _ => null,
+        };
+        if (notice is null) Transferred?.Invoke(session, folder, copy);
+        else window.Post(new { type = "notice", text = notice });
     }
 
     private async void Run(JsonElement message)

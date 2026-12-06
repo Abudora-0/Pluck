@@ -14,6 +14,9 @@ internal sealed class DialogSession(DialogInfo info)
     /// <summary>A name typed into the panel's Saving header, overriding the dialog's.</summary>
     public string? RenamedTo { get; set; }
 
+    /// <summary>Set when this session moves or copies files from File Explorer instead of filling a dialog.</summary>
+    public TransferSource? Transfer { get; init; }
+
     public nint Handle => Info.Handle;
     public DialogMode Mode => Info.Mode;
 }

@@ -4,8 +4,9 @@ const $ = (id) => document.getElementById(id);
 const host = window.chrome?.webview;
 const send = (message) => host?.postMessage(message);
 
-let hotkey = 'Ctrl+Space';
-let capturing = false;
+const hotkeys = { hotkey: 'Ctrl+Space', transferHotkey: 'Ctrl+Alt+M' };
+// Which hotkey is waiting for new keys, if any.
+let capturing = null;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -83,24 +84,31 @@ function renderRunning(apps) {
   $('picker').scrollIntoView({ block: 'nearest' });
 }
 
-function renderHotkey() {
-  const keys = $('keys');
-  keys.replaceChildren();
-  if (capturing) {
-    keys.textContent = 'Press the new keys, or Esc';
-  } else {
-    hotkey.split('+').forEach((part, index) => {
-      if (index > 0) keys.append('+');
-      keys.append(el('kbd', '', part));
-    });
+const hotkeyBoxes = {
+  hotkey: { keys: 'keys', button: 'changeHotkey', problem: 'hotkeyProblem' },
+  transferHotkey: { keys: 'transferKeys', button: 'changeTransferHotkey', problem: 'transferProblem' },
+};
+
+function renderHotkeys() {
+  for (const [name, ids] of Object.entries(hotkeyBoxes)) {
+    const keys = $(ids.keys);
+    keys.replaceChildren();
+    if (capturing === name) {
+      keys.textContent = 'Press the new keys, or Esc';
+    } else {
+      hotkeys[name].split('+').forEach((part, index) => {
+        if (index > 0) keys.append('+');
+        keys.append(el('kbd', '', part));
+      });
+    }
+    $(ids.button).textContent = capturing === name ? 'Cancel' : 'Change';
   }
-  $('changeHotkey').textContent = capturing ? 'Cancel' : 'Change';
 }
 
-function setCapturing(on) {
-  capturing = on;
-  $('hotkeyProblem').hidden = true;
-  renderHotkey();
+function setCapturing(name) {
+  capturing = name;
+  for (const ids of Object.values(hotkeyBoxes)) $(ids.problem).hidden = true;
+  renderHotkeys();
 }
 
 /** The key name HotkeySpec understands, or null for a bare modifier or unsupported key. */
@@ -126,17 +134,23 @@ document.addEventListener('keydown', (event) => {
   }
   event.preventDefault();
   if (event.key === 'Escape') {
-    setCapturing(false);
+    setCapturing(null);
     return;
   }
   const key = keyName(event);
   if (!key) return;
   const parts = [event.ctrlKey && 'Ctrl', event.altKey && 'Alt', event.shiftKey && 'Shift', event.metaKey && 'Win', key];
-  setCapturing(false);
-  send({ type: 'hotkey', text: parts.filter(Boolean).join('+') });
+  const target = capturing;
+  setCapturing(null);
+  send({ type: target, text: parts.filter(Boolean).join('+') });
 });
 
-$('changeHotkey').addEventListener('click', () => setCapturing(!capturing));
+for (const [name, ids] of Object.entries(hotkeyBoxes)) {
+  $(ids.button).addEventListener('click', () => setCapturing(capturing === name ? null : name));
+}
+$('explorerMenu').addEventListener('click', () => {
+  send({ type: 'explorerMenu', on: $('explorerMenu').getAttribute('aria-checked') !== 'true' });
+});
 $('addFolder').addEventListener('click', () => send({ type: 'addFolder' }));
 $('browseApp').addEventListener('click', () => {
   $('picker').hidden = true;
@@ -149,13 +163,18 @@ $('close').addEventListener('click', () => send({ type: 'close' }));
 
 host?.addEventListener('message', ({ data }) => {
   if (data.type === 'settings') {
-    hotkey = data.hotkey;
+    hotkeys.hotkey = data.hotkey;
+    hotkeys.transferHotkey = data.transferHotkey;
     renderFolders(data.folders);
     renderApps(data.excluded);
-    renderHotkey();
+    renderHotkeys();
     $('startup').setAttribute('aria-checked', String(data.startWithWindows));
-    $('hotkeyProblem').textContent = data.hotkeyProblem ?? '';
-    $('hotkeyProblem').hidden = !data.hotkeyProblem;
+    $('explorerMenu').setAttribute('aria-checked', String(data.explorerMenu));
+    for (const [name, ids] of Object.entries(hotkeyBoxes)) {
+      const problem = data[`${name}Problem`];
+      $(ids.problem).textContent = problem ?? '';
+      $(ids.problem).hidden = !problem;
+    }
   } else if (data.type === 'apps') renderRunning(data.apps);
 });
 

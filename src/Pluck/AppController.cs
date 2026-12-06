@@ -5,6 +5,7 @@ using Pluck.Core.History;
 using Pluck.Core.Indexing;
 using Pluck.Core.Search;
 using Pluck.Core.Settings;
+using Pluck.Core.Transfers;
 using Pluck.Dialogs;
 using Pluck.Interop;
 using Pluck.Panel;
@@ -27,6 +28,7 @@ internal sealed class AppController : ApplicationContext
     private readonly Indexer _indexer;
     private readonly DialogWatcher _watcher;
     private readonly HotkeyWindow _hotkey = new();
+    private readonly HotkeyWindow _transferKey = new();
     private readonly Dictionary<nint, DialogSession> _sessions = [];
     private readonly SettingsController _settingsWindow;
     private readonly Tray _tray;
@@ -36,6 +38,9 @@ internal sealed class AppController : ApplicationContext
     private WebWindow? _panelWindow;
     private PanelController? _panel;
     private DialogSession? _active;
+    private DialogSession? _transfer;
+    private nint _lastExplorer;
+    private long _lastExplorerAt;
     private bool _askingForFolder;
     private bool _scanning = true;
 
@@ -55,6 +60,7 @@ internal sealed class AppController : ApplicationContext
         _settingsWindow.AddFolderRequested += () => AddFolder(_settingsWindow.Window);
         _settingsWindow.FoldersChanged += () => _indexer.SetRoots(_settings.Folders);
         _settingsWindow.HotkeyChanged += CheckHotkey;
+        _settingsWindow.TransferHotkeyChanged += () => RegisterTransferHotkey();
         _settingsWindow.Changed += () => _settingsStore.Save(_settings);
 
         _tray = new Tray(OpenSettings, () => _indexer.SetRoots(_settings.Folders), OpenLog, ExitThread);
@@ -87,6 +93,7 @@ internal sealed class AppController : ApplicationContext
             _panel.Attach();
             _panel.Picked += Pick;
             _panel.Dismissed += Dismiss;
+            _panel.Transferred += Transfer;
             _panel.AddFolderRequested += () => AddFolder(owner: null);
             await _panelWindow.Ready.WaitAsync(TimeSpan.FromSeconds(20));
 
@@ -100,6 +107,9 @@ internal sealed class AppController : ApplicationContext
             _watcher.Moved += OnDialogMoved;
             _watcher.ForegroundChanged += OnForeground;
             _hotkey.Pressed += OnHotkey;
+            _transferKey.Pressed += () => StartTransfer(fromMenu: false);
+            if (!RegisterTransferHotkey()) _tray.Toast($"{TransferSpec().Text} is taken by another app. Pick another in Settings to move files with Pluck.");
+            if (_settings.ExplorerMenu) ExplorerMenu.Set(true);
             _watcher.Start();
 
             if (_firstRun && _active is null) _panel.ShowFirstRun();
@@ -146,7 +156,18 @@ internal sealed class AppController : ApplicationContext
     {
         // Events arrive late, so act on what is in front now rather than what was when this was raised.
         var hwnd = Native.GetForegroundWindow();
+        if (hwnd != 0 && Native.ClassName(hwnd) == TransferSources.ExplorerClass)
+        {
+            _lastExplorer = hwnd;
+            _lastExplorerAt = Environment.TickCount64;
+        }
         if (_panel is null || hwnd == 0 || _panel.Owns(announced) || _panel.Owns(hwnd)) return;
+        if (_transfer is not null)
+        {
+            // Clicking anywhere else walks away from a move or copy.
+            EndTransfer();
+            return;
+        }
         if (_sessions.TryGetValue(hwnd, out var session))
         {
             if (session == _active && (session.Dismissed || _panel.Visible)) return;
@@ -163,6 +184,7 @@ internal sealed class AppController : ApplicationContext
 
     private void Activate(DialogSession session, bool takeFocus)
     {
+        EndTransfer();
         _active = session;
         RegisterHotkey();
         if (session.Dismissed) _panel!.Hide();
@@ -202,10 +224,92 @@ internal sealed class AppController : ApplicationContext
     private void Dismiss()
     {
         var session = _panel!.Session;
+        if (session?.Transfer is not null)
+        {
+            EndTransfer();
+            if (Native.IsWindow(session.Handle)) Native.Focus(session.Handle);
+            return;
+        }
         _panel.Hide();
         if (session is null) return;
         session.Dismissed = true;
         Native.Focus(session.Handle);
+    }
+
+    /// <summary>Files are picked up in File Explorer, so the panel asks where they go instead of filling a dialog.</summary>
+    public async void StartTransfer(bool fromMenu)
+    {
+        try
+        {
+            if (_panel is null || _askingForFolder) return;
+            if (_transfer is not null)
+            {
+                Dismiss();
+                return;
+            }
+
+            var window = Native.GetForegroundWindow();
+            if (_panel.Owns(window) || _sessions.ContainsKey(window)) return;
+            // The right-click menu starts another copy of Pluck, so Explorer may not be in front by now.
+            var explorer = Native.ClassName(window) == TransferSources.ExplorerClass ? window
+                : fromMenu && Environment.TickCount64 - _lastExplorerAt < 10_000 ? _lastExplorer : 0;
+
+            var source = await TransferSources.Find(explorer);
+            Log.Write($"Transfer asked in window {window:X} (Explorer {explorer:X}): {source?.Items.Count ?? 0} items");
+            if (source is null)
+            {
+                _tray.Toast("Select files in File Explorer, or cut or copy some, then try again.");
+                return;
+            }
+
+            var anchor = explorer != 0 ? explorer : window;
+            Native.GetWindowThreadProcessId(anchor, out var process);
+            var info = new DialogInfo(anchor, "explorer.exe", process, DialogMode.Save, "", "", Native.Bounds(anchor));
+            _transfer = new DialogSession(info) { Transfer = source };
+            _active = null;
+            _hotkey.Unregister();
+            _panel.Show(_transfer, activate: true);
+        }
+        catch (Exception e)
+        {
+            Log.Write($"Starting a transfer failed: {e}");
+        }
+    }
+
+    private void EndTransfer()
+    {
+        if (_transfer is not { } session) return;
+        _transfer = null;
+        _panel!.Forget(session);
+    }
+
+    private async void Transfer(DialogSession session, string destination, bool copy)
+    {
+        try
+        {
+            var items = TransferPlan.Remaining(session.Transfer!.Items, destination, copy);
+            EndTransfer();
+            if (Native.IsWindow(session.Handle)) Native.Focus(session.Handle);
+
+            var outcome = await FileTransfer.Run(items, destination, copy);
+            Log.Write($"{(copy ? "Copy" : "Move")} of {items.Count} to {destination}: {outcome}");
+            if (outcome == TransferOutcome.Failed)
+            {
+                _tray.Toast("Pluck couldn't finish that. Some files may not have moved.");
+            }
+            else if (outcome == TransferOutcome.Done)
+            {
+                _usage.Record(destination, "explorer.exe", PickAction.Save, DateTime.UtcNow);
+                var what = items.Count == 1 ? Path.GetFileName(items[0]) : $"{items.Count} items";
+                var where = Path.GetFileName(destination.TrimEnd('\\')) is { Length: > 0 } name ? name : destination;
+                _tray.Toast($"{(copy ? "Copied" : "Moved")} {what} to {where}");
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Write($"Transfer failed: {e}");
+            _tray.Toast("Something went wrong moving the files. Details are in the log.");
+        }
     }
 
     private async void Pick(DialogSession session, string path, bool isFolder)
@@ -299,6 +403,18 @@ internal sealed class AppController : ApplicationContext
         if (!_hotkey.Register(spec)) Log.Write($"Hotkey {spec.Text} is taken by another app");
     }
 
+    private HotkeySpec TransferSpec() =>
+        HotkeySpec.TryParse(_settings.TransferHotkey) ?? HotkeySpec.TryParse(new AppSettings().TransferHotkey)!;
+
+    private bool RegisterTransferHotkey()
+    {
+        var spec = TransferSpec();
+        var ok = _transferKey.Register(spec);
+        if (!ok) Log.Write($"Hotkey {spec.Text} is taken by another app");
+        _settingsWindow.TransferHotkeyProblem = ok ? null : $"Another app is already using {spec.Text}.";
+        return ok;
+    }
+
     /// <summary>Tries a newly chosen hotkey so settings can say if something else owns it.</summary>
     private void CheckHotkey()
     {
@@ -321,6 +437,7 @@ internal sealed class AppController : ApplicationContext
     {
         _watcher.Dispose();
         _hotkey.Dispose();
+        _transferKey.Dispose();
         _tray.Dispose();
         _panelWindow?.Dispose();
         _indexer.Dispose();

@@ -52,6 +52,17 @@ Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downl
 
 Ctrl+Space is only registered while a file dialog or the panel is active, so it keeps its usual meaning everywhere else. You can change it in Settings.
 
+## Moving and copying files
+
+Pluck can also be the destination picker for File Explorer. Select files in an Explorer window and press Ctrl+Alt+M. The same panel opens beside the window, you search for a folder the way you do in Save mode, and Enter moves the files there. Ctrl+Enter copies them instead.
+
+- If you cut or copied files with Ctrl+X or Ctrl+C, Pluck uses those, and a copied selection defaults to Copy.
+- Windows does the work, so you get its progress window, its name conflict prompts and the Recycle Bin. Ctrl+Z in Explorer undoes a move.
+- Pluck refuses a folder that is already there and a folder that would go inside itself.
+- Settings can change the shortcut and add a "Move or copy with Pluck" entry to the right-click menu. On Windows 11 it sits under Show more options.
+
+It reads the selection from the front Explorer window. With several tabs open it uses the one showing, and virtual places such as This PC have no files to move.
+
 ## How it works
 
 Pluck listens for new windows with `SetWinEventHook`. Anything with the class `#32770` gets a closer look through UI Automation, and it counts as a file dialog if it has a file name box and an Open or Save button. Folder pickers are ignored.
@@ -66,7 +77,7 @@ The panel is drawn with WebView2, which would otherwise talk to Microsoft in the
 
 Everything is in `%LOCALAPPDATA%\Pluck`:
 
-- `settings.json` holds your indexed folders, hotkey, excluded apps and the start with Windows setting
+- `settings.json` holds your indexed folders, hotkeys, excluded apps, the right-click entry and the start with Windows setting
 - `index.db` holds the file index, pick history and pins
 - `pluck.log` records detected dialogs and errors
 - `WebView2\` is the browser profile used by the panel
@@ -91,7 +102,7 @@ Searching every local drive finds files within about half a second and finishes 
 
 ## Tested
 
-Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. Still unchecked:
+Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Moving and copying from File Explorer (move, copy, cut, undo, right-click launch). Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. Still unchecked:
 
 - Chrome, Discord, Slack and Photoshop
 - the clipboard fallback, used when typing fails too

@@ -13,6 +13,7 @@ const state = {
   everywhere: false,
   parents: [],
   seq: 0,
+  transfer: null,
   results: null,
   index: null,
   selected: 0,
@@ -24,8 +25,18 @@ const body = $('body');
 
 const isSave = () => state.mode === 'save';
 const isFirstRun = () => state.mode === 'firstRun';
+const isTransfer = () => state.transfer !== null;
 // With no file name there is nothing to save yet, so Enter only takes the dialog to the folder.
-const enterVerb = () => (state.fileName ? 'Save here' : 'Go here');
+const enterVerb = () => {
+  if (isTransfer()) return state.transfer.copy ? 'Copy here' : 'Move here';
+  return state.fileName ? 'Save here' : 'Go here';
+};
+
+/** The files being moved, as a short phrase. */
+function transferSummary() {
+  const { count, names } = state.transfer;
+  return count <= 2 ? names.join(' and ') : `${names.join(', ')} and ${count - 2} more`;
+}
 const rows = () => state.results?.groups.flatMap((group) => group.rows) ?? [];
 const current = () => rows()[state.selected];
 const parent = () => state.parents.at(-1) ?? null;
@@ -56,6 +67,7 @@ function startSession(message) {
     app: message.app,
     fileName: message.fileName,
     typeExtension: message.typeExtension ?? '',
+    transfer: message.transfer ?? null,
     filter: message.filter,
     folders: false,
     everywhere: false,
@@ -66,7 +78,8 @@ function startSession(message) {
   });
   query.value = '';
   endRename(false);
-  $('context').textContent = isFirstRun() ? 'First run' : `${isSave() ? 'Save' : 'Open'} · ${state.app}`;
+  $('context').textContent = isFirstRun() ? 'First run' : isTransfer() ? 'Move or copy' : `${isSave() ? 'Save' : 'Open'} · ${state.app}`;
+  $('notice').hidden = true;
   renderChrome();
   render();
   if (!isFirstRun()) {
@@ -94,6 +107,15 @@ function renderChrome() {
 const leaf = (path) => path.replace(/\\+$/, '').split('\\').pop() || path;
 
 function renderFileName() {
+  $('rename').hidden = isTransfer();
+  if (isTransfer()) {
+    const verb = state.transfer.copy ? 'Copying' : 'Moving';
+    $('savingLabel').textContent = `${verb} from ${state.transfer.source}`;
+    $('savingName').textContent = transferSummary();
+    $('savingExt').hidden = true;
+    return;
+  }
+  $('savingLabel').textContent = 'Saving';
   const name = state.fileName || 'No file name yet';
   const dot = state.fileName.lastIndexOf('.');
   // With extensions hidden in Explorer, the dialog's file type says what will be added.
@@ -186,7 +208,7 @@ function sideElement(row, selected) {
   const side = el('span', 'side');
   if (isSave()) {
     if (row.pinned) side.append(el('span', 'tag', 'Pinned'));
-    else if (row.saves > 0) side.append(el('span', 'tag', row.saves === 1 ? '1 save' : `${row.saves} saves`));
+    else if (row.saves > 0) side.append(el('span', 'tag', isTransfer() ? (row.saves === 1 ? '1 use' : `${row.saves} uses`) : (row.saves === 1 ? '1 save' : `${row.saves} saves`)));
     if (selected) side.append(el('span', 'enter', `↵ ${enterVerb()}`));
     return side;
   }
@@ -292,6 +314,11 @@ function renderSavesAs() {
   $('savesAs').hidden = !row;
   if (!row) return;
   $('savesAsFolder').textContent = `${shortTrail(row.trail)} › `;
+  if (isTransfer()) {
+    $('savesAsLabel').textContent = state.transfer.copy ? 'Copies to' : 'Moves to';
+    $('savesAsFile').textContent = transferSummary();
+    return;
+  }
   $('savesAsLabel').textContent = state.fileName ? 'Saves as' : 'Goes to';
   $('savesAsFile').textContent = state.fileName || 'name it in the dialog';
 }
@@ -313,6 +340,9 @@ function renderFooter(view) {
     hints = [key('Esc', 'dismiss'), el('span', '', 'Runs once, then stays current')];
   } else if (view === 'none') {
     hints = [key('⌫', 'edit'), key('Esc', 'dismiss')];
+  } else if (isTransfer()) {
+    const [first, second] = state.transfer.copy ? ['copy', 'move'] : ['move', 'copy'];
+    hints = [key('↑↓', 'choose'), key('↵', first), key('Ctrl ↵', second), key('→', 'open'), key('Esc', 'dismiss')];
   } else if (isSave()) {
     hints = [key('↑↓', 'move'), key('↵', enterVerb().toLowerCase()), key('→', 'open folder'), key('Esc', 'dismiss')];
   } else if (state.folders) {
@@ -350,16 +380,20 @@ function page(direction) {
   select(Math.min(Math.max(state.selected + direction * step, 0), rows().length - 1));
 }
 
-function pick(showFolder = false) {
+function pick(alternate = false) {
   // Enter can beat the results of the last keystroke. Wait for them instead of picking a stale row.
   if (state.results?.seq !== state.seq) {
-    state.pendingEnter = { showFolder };
+    state.pendingEnter = { alternate };
     return;
   }
   const row = current();
   if (!row) return;
-  // Picking the folder around a file moves the dialog there without opening anything.
-  const around = showFolder && !isSave();
+  // Ctrl+Enter does the other thing: copy instead of move, or for a file, go to its folder.
+  if (isTransfer()) {
+    send({ type: 'pick', path: row.path, copy: state.transfer.copy !== alternate });
+    return;
+  }
+  const around = alternate && !isSave();
   send({ type: 'pick', path: around ? row.path.slice(0, row.path.lastIndexOf('\\') + 1) : row.path });
 }
 
@@ -477,6 +511,7 @@ function onKey(event) {
 }
 
 query.addEventListener('input', () => {
+  $('notice').hidden = true;
   state.selected = 0;
   state.pendingEnter = null;
   // Clearing the box ends a whole-PC search.
@@ -514,9 +549,9 @@ function onResults(message) {
   render();
   if (again) body.scrollTop = top;
   if (state.pendingEnter && !message.searching) {
-    const { showFolder } = state.pendingEnter;
+    const { alternate } = state.pendingEnter;
     state.pendingEnter = null;
-    pick(showFolder);
+    pick(alternate);
   }
 }
 
@@ -530,6 +565,9 @@ host?.addEventListener('message', ({ data }) => {
     state.fileName = data.name;
     renderFileName();
     render();
+  } else if (data.type === 'notice') {
+    $('notice').textContent = data.text;
+    $('notice').hidden = false;
   } else if (data.type === 'refresh') search();
   else if (data.type === 'focus') {
     query.focus();

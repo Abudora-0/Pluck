@@ -51,6 +51,9 @@ internal static class Native
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(nint hwnd, StringBuilder name, int max);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(nint hwnd, StringBuilder text, int max);
+
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(nint hwnd, out uint processId);
 
@@ -136,6 +139,13 @@ internal static class Native
     private struct Rect
     {
         public int Left, Top, Right, Bottom;
+    }
+
+    public static string Title(nint hwnd)
+    {
+        var text = new StringBuilder(512);
+        GetWindowText(hwnd, text, text.Capacity);
+        return text.ToString();
     }
 
     public static string ClassName(nint hwnd)
