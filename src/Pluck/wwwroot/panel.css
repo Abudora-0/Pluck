@@ -424,6 +424,33 @@ mark {
   font-size: 11px;
 }
 
+.reach {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 20px 8px;
+  padding: 0 12px;
+  height: 32px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+.reach[hidden] {
+  display: none;
+}
+.reach small {
+  font: 500 11px var(--mono);
+  color: var(--muted);
+}
+.reach:hover {
+  background: var(--hover);
+}
+
 .notice {
   flex: none;
   margin: 0 20px 10px;

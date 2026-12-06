@@ -288,9 +288,9 @@ h3 {
   --swatch-text: #a9ace0;
   --swatch-accent: #ffd84a;
 }
-.swatch.gold {
-  --swatch-ground: #0b0a07;
-  --swatch-row: #f0c24f;
-  --swatch-text: #c9a95a;
-  --swatch-accent: #ffd24d;
+.swatch.mono {
+  --swatch-ground: #000000;
+  --swatch-row: #f0f0f0;
+  --swatch-text: #8e8e8e;
+  --swatch-accent: #ffffff;
 }

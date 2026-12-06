@@ -70,7 +70,7 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
             transferHotkey = settings.TransferHotkey,
             transferHotkeyProblem = TransferHotkeyProblem,
             explorerMenu = settings.ExplorerMenu,
-            theme = settings.Theme,
+            theme = Theme.Current.Id,
             excluded = settings.ExcludedApps,
             startWithWindows = settings.StartWithWindows,
         });

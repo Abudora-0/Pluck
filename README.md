@@ -55,7 +55,7 @@ Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downl
 
 Ctrl+Space is only registered while a file dialog or the panel is active, so it keeps its usual meaning everywhere else. You can change it in Settings.
 
-Settings also has a Theme choice, Indigo or Black and gold, and it applies at once.
+Settings also has a Theme choice, Black and white (the default) or Indigo, and it applies at once.
 
 ## Moving and copying files
 

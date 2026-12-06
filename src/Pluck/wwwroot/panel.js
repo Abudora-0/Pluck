@@ -150,7 +150,19 @@ function render() {
   else if (view) renderRows(view === 'empty');
 
   renderSavesAs();
+  renderReach(view);
   renderFooter(view);
+}
+
+/** The index only holds the chosen folders, so a typed search can always be widened to the whole PC. */
+function canReachEverywhere() {
+  return state.results?.state === 'results' && state.results.query !== '' && !state.everywhere && !parent() && !isFirstRun();
+}
+
+function renderReach(view) {
+  $('reach').hidden = !canReachEverywhere();
+  // Tab is free in Save and Move, where there is no files and folders switch.
+  $('reachKey').textContent = isSave() ? 'Tab' : 'Ctrl E';
 }
 
 function renderRows(isEmpty) {
@@ -405,6 +417,7 @@ function searchEverywhere() {
 }
 
 const addFolder = () => send({ type: 'addFolder' });
+$('reach').addEventListener('click', searchEverywhere);
 
 function refresh() {
   state.selected = 0;
@@ -491,10 +504,15 @@ function onKey(event) {
   } else if (key === 'Tab') {
     event.preventDefault();
     if (state.results?.state === 'none' && !state.everywhere) searchEverywhere();
-    else if (!isSave()) {
+    else if (isSave()) {
+      if (canReachEverywhere()) searchEverywhere();
+    } else if (!isSave()) {
       state.folders = !state.folders;
       refresh();
     }
+  } else if (event.ctrlKey && key.toLowerCase() === 'e') {
+    event.preventDefault();
+    if (canReachEverywhere()) searchEverywhere();
   } else if (event.ctrlKey && key.toLowerCase() === 'n') {
     event.preventDefault();
     addFolder();

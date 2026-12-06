@@ -56,31 +56,31 @@
   accent-color: var(--accent);
 }
 
-/* Black and gold. Pages pick it up from the data-theme attribute that theme.js sets. */
-:root[data-theme='gold'] {
+/* Black and white. Pages pick it up from the data-theme attribute that theme.js sets. */
+:root[data-theme='mono'] {
   --ground: #000000;
-  --panel: #0b0a07;
-  --line: #231d0e;
-  --line-2: #3d3216;
-  --line-dash: #5a4b20;
-  --text: #e6c670;
-  --text-2: #c9a95a;
-  --muted: #9a8244;
-  --muted-2: #75632f;
-  --accent: #ffd24d;
-  --accent-ink: #5c3d00;
-  --sel-bg: #f0c24f;
-  --sel-text: #120d00;
-  --sel-muted: #6b5518;
-  --sel-line: #a07f24;
-  --sel-strong: #2a1e03;
+  --panel: #0a0a0a;
+  --line: #202020;
+  --line-2: #3a3a3a;
+  --line-dash: #575757;
+  --text: #dedede;
+  --text-2: #c2c2c2;
+  --muted: #8e8e8e;
+  --muted-2: #6a6a6a;
+  --accent: #ffffff;
+  --accent-ink: #000000;
+  --sel-bg: #f0f0f0;
+  --sel-text: #0a0a0a;
+  --sel-muted: #5a5a5a;
+  --sel-line: #8a8a8a;
+  --sel-strong: #000000;
   --inset: #000000;
-  --hover: rgba(255, 210, 77, 0.07);
-  --field-select: rgba(255, 210, 77, 0.28);
-  --mark: #fff0b3;
-  --logo-rest: #7d6a32;
-  --logo-mid: #ffd24d;
-  --primary-hover: #ffe08a;
+  --hover: rgba(255, 255, 255, 0.07);
+  --field-select: rgba(255, 255, 255, 0.28);
+  --mark: #ffffff;
+  --logo-rest: #6a6a6a;
+  --logo-mid: #ffffff;
+  --primary-hover: #d6d6d6;
 }
 
 * {

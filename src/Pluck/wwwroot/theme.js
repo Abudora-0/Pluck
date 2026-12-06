@@ -1,7 +1,7 @@
 // Runs before the page paints. The theme arrives in the address, and later changes arrive as a message.
 (() => {
   const apply = (theme) => {
-    document.documentElement.dataset.theme = theme === 'gold' ? 'gold' : 'indigo';
+    document.documentElement.dataset.theme = theme === 'indigo' ? 'indigo' : 'mono';
   };
   apply(new URLSearchParams(location.search).get('theme'));
   window.chrome?.webview?.addEventListener('message', ({ data }) => {
