@@ -28,7 +28,7 @@
     </a>
     <nav>
       <a href="#keys">Keys</a>
-      <a href="#local">Privacy</a>
+      <a href="#privacy">Privacy</a>
       <a class="button small" href="#download">Download</a>
     </nav>
   </header>
@@ -139,6 +139,14 @@
         <h2>Moving files</h2>
         <p>Select files in File Explorer and press Ctrl+Alt+M. Search for the destination folder, then press Enter to move or Ctrl+Enter to copy. Windows does the work, so you keep its progress window, its conflict prompts and Undo.</p>
       </div>
+      <div>
+        <h2>Opening anything</h2>
+        <p>No dialog needed. Press Ctrl+Alt+O anywhere, find a file or folder, and Enter opens it. Ctrl+Enter shows it in File Explorer.</p>
+      </div>
+      <div>
+        <h2>Several files, or a folder</h2>
+        <p>When an app takes several files, mark them with Ctrl+M and pick them all at once. Select Folder pickers get the folders view, and Enter hands the folder over.</p>
+      </div>
     </section>
 
     <section class="keys wrap" id="keys">
@@ -154,18 +162,20 @@
         <div><dt><kbd>&larr;</kbd></dt><dd>On an empty search, step back out.</dd></div>
         <div><dt><kbd>Ctrl</kbd><kbd>N</kbd></dt><dd>Add a folder to the index.</dd></div>
         <div><dt><kbd>Ctrl</kbd><kbd>P</kbd></dt><dd>Pin or unpin a folder.</dd></div>
+        <div><dt><kbd>Ctrl</kbd><kbd>M</kbd></dt><dd>Mark a file, when the app takes several. Enter picks every marked file.</dd></div>
+        <div><dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>O</kbd></dt><dd>Anywhere, open any file or folder you search for.</dd></div>
         <div><dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>M</kbd></dt><dd>In File Explorer, move the selected files to a folder you search for. Ctrl+Enter copies.</dd></div>
         <div><dt><kbd>Esc</kbd></dt><dd>Dismiss and go back to the dialog.</dd></div>
       </dl>
     </section>
 
-    <section class="local" id="local">
+    <section class="local" id="privacy">
       <div class="wrap">
         <h2>Your file names never leave your PC.</h2>
         <div class="local-copy">
-          <p>Pluck makes no network calls and collects no telemetry. The index, your history and your pins live in <code>%LOCALAPPDATA%\Pluck</code>.</p>
+          <p>Pluck makes no network calls and collects no telemetry. It does not even check for updates by itself: Check for updates in its tray menu opens this page. The index, your history and your pins live in <code>%LOCALAPPDATA%\Pluck</code>.</p>
           <p>The panel is drawn with Microsoft's WebView2, which would normally talk to Microsoft in the background. Pluck turns those services off and blocks name resolution for its browser processes.</p>
-          <p>It indexes Desktop, Documents and Downloads to begin with. You choose what else it sees.</p>
+          <p>It indexes Desktop, Documents and Downloads to begin with. You choose what else it sees. This website has no analytics and sets no cookies.</p>
         </div>
       </div>
     </section>
@@ -211,7 +221,7 @@
         </div>
         <div>
           <h3>Where it won't help yet</h3>
-          <p>Apps running as administrator, custom non-standard file dialogs, network and cloud drives, and indexing a whole drive. So far it has been tested with PowerShell and Microsoft Edge dialogs at 125% scaling.</p>
+          <p>Apps running as administrator, where Windows keeps Pluck out (it tells you when that happens), custom non-standard file dialogs, network and cloud drives, and indexing a whole drive.</p>
         </div>
       </div>
     </section>
@@ -219,7 +229,11 @@
 
   <footer class="bottom wrap">
     <span>Pluck 0.3.1</span>
-    <a href="fonts/LICENSES.txt">Font licences</a>
+    <div class="links">
+      <a href="https://github.com/Abudora-0/Pluck">Source</a>
+      <a href="https://github.com/Abudora-0/Pluck/blob/main/LICENSE">MIT license</a>
+      <a href="fonts/LICENSES.txt">Font licences</a>
+    </div>
   </footer>
 
   <script src="demo.js"></script>

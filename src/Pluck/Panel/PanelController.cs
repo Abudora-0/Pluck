@@ -40,6 +40,7 @@ internal sealed class PanelController(
 
     public event Action<DialogSession, string, bool>? Picked;
     public event Action<DialogSession, IReadOnlyList<string>>? PickedMany;
+    public event Action<DialogSession, string, bool>? Launched;
     public event Action<DialogSession, string, bool>? Transferred;
     public event Action? Dismissed;
     public event Action? AddFolderRequested;
@@ -176,6 +177,7 @@ internal sealed class PanelController(
             parent,
             transfer = session.Transfer is { } transfer ? Describe(transfer) : null,
             multiple = info.Multiple,
+            launch = session.Launch,
         });
     }
 
@@ -196,18 +198,32 @@ internal sealed class PanelController(
 
     private static float Scale(nint dialog)
     {
-        var dpi = Native.GetDpiForWindow(dialog);
-        return dpi == 0 ? 1 : dpi / 96f;
+        // The desktop has no window of its own to ask, so the system's scale stands in.
+        var dpi = dialog == 0 ? 0 : Native.GetDpiForWindow(dialog);
+        if (dpi == 0) dpi = Native.GetDpiForSystem();
+        return dpi / 96f;
     }
 
     private static ScreenRect Position(DialogSession session)
     {
+        if (session.Launch) return Centered(session);
         var dialog = Native.Bounds(session.Handle);
         var scale = Scale(session.Handle);
         var area = Screen.FromHandle(session.Handle).WorkingArea;
         var height = session.Mode == DialogMode.Save ? SaveHeight : OpenHeight;
         return PanelPlacement.Dock(dialog, (int)(Width * scale), (int)(height * scale),
             new ScreenRect(area.Left, area.Top, area.Width, area.Height), (int)(Gap * scale));
+    }
+
+    /// <summary>With no dialog to sit beside, the panel takes the middle of the screen the mouse is on.</summary>
+    private static ScreenRect Centered(DialogSession session)
+    {
+        var screen = Screen.FromPoint(Cursor.Position);
+        var area = screen.WorkingArea;
+        var scale = Scale(session.Handle);
+        var width = (int)(Width * scale);
+        var height = Math.Min((int)(OpenHeight * scale), area.Height);
+        return new ScreenRect(area.Left + (area.Width - width) / 2, area.Top + (area.Height - height) / 2, width, height);
     }
 
     private void OnMessage(JsonElement message)
@@ -221,6 +237,12 @@ internal sealed class PanelController(
             case "pick" when Session is { Transfer: { } transfer } session:
                 PickDestination(session, transfer, message.GetProperty("path").GetString()!,
                     message.TryGetProperty("copy", out var copy) && copy.GetBoolean());
+                break;
+            case "pick" when Session is { Launch: true } session:
+                var found = message.GetProperty("path").GetString()!;
+                if (File.Exists(found) || Directory.Exists(found))
+                    Launched?.Invoke(session, found, message.TryGetProperty("reveal", out var reveal) && reveal.GetBoolean());
+                else window.Post(new { type = "refresh" });
                 break;
             case "pick" when Session is { } session:
                 Pick(session, message.GetProperty("path").GetString()!);

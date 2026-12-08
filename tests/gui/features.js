@@ -260,6 +260,29 @@ const env = { ...process.env, PLUCK_DATA: data, WEBVIEW2_ADDITIONAL_BROWSER_ARGU
       check('Enter picks all marked files', /^OK:.*\\budget_2026\.xlsx\|.*\\notes\.txt$/.test(got), got);
     });
 
+    await scenario('open anything', async () => {
+      // A plain window to press the hotkey over, so the keys never reach anything else.
+      const script = "Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.Form -Property @{ Text = 'Pluck host'; TopMost = $true }; $f.ShowDialog()";
+      const host = spawn('powershell.exe', ['-NoProfile', '-Sta', '-Command', script]);
+      children.push(host);
+      const hostWindow = await until('host window', async () => (await win('windows', { pid: host.pid })).find((w) => w.title === 'Pluck host'), 20000);
+      await win('focus', { hwnd: hostWindow.hwnd });
+      await sleep(500);
+      await win('chord', { keys: [0x11, 0x12, 0x4f], allowed: [host.pid, app.pid] });
+      check('the open anything hotkey shows the panel', !!(await panelShown()), JSON.stringify(await win('front')));
+      check('with no dialog behind it', (await lower()).includes('open anything'), await text());
+      await panel.shot(path.join(shots, 'open-anything.png'));
+      await panel.key('Tab');
+      await panel.type('thes');
+      await panel.key('Enter');
+      await sleep(1500);
+      check('Enter opens the folder that was found', /Opened .*\\Work\\Thesis/.test(log()), log().split('\n').slice(-4).join(' | '));
+      check('and the panel goes away', !(await panelWindow()));
+      // Close the Explorer window it opened.
+      spawnSync('powershell.exe', ['-NoProfile', '-Command',
+        "(New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationName -eq 'Thesis' } | ForEach-Object { $_.Quit() }"]);
+    });
+
     await scenario('search everywhere', async () => {
       const d = await open('OpenFileDialog');
       await panel.type('zzqv_outside');

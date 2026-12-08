@@ -90,23 +90,40 @@
     <section>
       <span class="number">05</span>
       <div>
+        <h2>Open anything</h2>
+        <p>Press this anywhere, find a file or folder, and Enter opens it.</p>
+        <div class="hotkey">
+          <div class="keys" id="launchKeys"></div>
+          <button type="button" class="secondary" id="changeLaunchHotkey">Change</button>
+        </div>
+        <p class="problem" id="launchProblem" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section>
+      <span class="number">06</span>
+      <div>
         <h2>Theme</h2>
         <p>The colours Pluck wears. Changes apply at once.</p>
         <div class="themes" id="themes" role="radiogroup" aria-label="Theme">
           <button type="button" class="theme" role="radio" aria-checked="true" data-theme-id="mono">
             <span class="swatch mono"><i></i></span>
-            <span class="theme-name">Black and white</span>
+            <span class="theme-name">Black &amp; white</span>
           </button>
           <button type="button" class="theme" role="radio" aria-checked="false" data-theme-id="indigo">
             <span class="swatch indigo"><i></i></span>
             <span class="theme-name">Indigo</span>
+          </button>
+          <button type="button" class="theme" role="radio" aria-checked="false" data-theme-id="light">
+            <span class="swatch light"><i></i></span>
+            <span class="theme-name">Light</span>
           </button>
         </div>
       </div>
     </section>
 
     <section>
-      <span class="number">06</span>
+      <span class="number">07</span>
       <div class="switch-row">
         <div>
           <h2>Start with Windows</h2>

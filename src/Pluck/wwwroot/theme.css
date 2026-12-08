@@ -47,6 +47,7 @@
   --logo-rest: #55579a;
   --logo-mid: #ffd84a;
   --primary-hover: #ffe27a;
+  --lift: 0 6px 18px rgba(0, 0, 0, 0.5);
 
   --ui: 'Familjen Grotesk', 'Segoe UI', system-ui, sans-serif;
   --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
@@ -81,6 +82,35 @@
   --logo-rest: #6a6a6a;
   --logo-mid: #ffffff;
   --primary-hover: #d6d6d6;
+}
+
+/* Light, for bright rooms. The chosen row turns dark, the way the dark themes turn it light. */
+:root[data-theme='light'] {
+  --ground: #ececea;
+  --panel: #fafaf9;
+  --line: #e2e2df;
+  --line-2: #cfcfcb;
+  --line-dash: #a8a8a3;
+  --text: #1a1a1a;
+  --text-2: #333333;
+  --muted: #66665f;
+  --muted-2: #8a8a84;
+  --accent: #111111;
+  --accent-ink: #ffffff;
+  --sel-bg: #161616;
+  --sel-text: #fafafa;
+  --sel-muted: #a6a6a6;
+  --sel-line: #5c5c5c;
+  --sel-strong: #ffffff;
+  --inset: #f1f1ef;
+  --hover: rgba(0, 0, 0, 0.05);
+  --field-select: rgba(0, 0, 0, 0.16);
+  --mark: #111111;
+  --logo-rest: #b0b0aa;
+  --logo-mid: #111111;
+  --primary-hover: #3a3a3a;
+  --lift: 0 6px 16px rgba(0, 0, 0, 0.16);
+  color-scheme: light;
 }
 
 * {

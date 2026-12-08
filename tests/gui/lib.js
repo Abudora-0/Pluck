@@ -112,4 +112,8 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  -> ${detail}`}`);
 }
 
-module.exports = { exe, folderPicker, work, sleep, until, helper, page, dialog, check, checks, spawn, spawnSync, fs, path };
+// The Setup build, made with -p:Installer=true, and the version it carries.
+const setupBuild = path.resolve(__dirname, '../../dist/setup-build/Pluck.exe');
+const version = /<Version>(.+)<\/Version>/.exec(fs.readFileSync(path.resolve(__dirname, '../../Directory.Build.props'), 'utf8'))[1];
+
+module.exports = { exe, folderPicker, setupBuild, version, work, sleep, until, helper, page, dialog, check, checks, spawn, spawnSync, fs, path };

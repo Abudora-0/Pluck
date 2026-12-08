@@ -7,6 +7,9 @@
     <UseWPF>true</UseWPF>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>Pluck</AssemblyName>
+    <!-- Shown as the file description in Properties, Task Manager and the UAC and SmartScreen prompts. -->
+    <AssemblyTitle>Pluck</AssemblyTitle>
+    <Description>Search beside every Open and Save dialog</Description>
     <ApplicationIcon>Pluck.ico</ApplicationIcon>
     <RootNamespace>Pluck</RootNamespace>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

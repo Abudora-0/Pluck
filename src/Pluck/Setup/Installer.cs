@@ -62,6 +62,10 @@ internal static class Installer
         return target;
     }
 
+    /// <summary>A first install starts with Windows. An update keeps what was chosen before.</summary>
+    public static InstallOptions DefaultOptions(string directory, InstalledCopy? existing) =>
+        new(directory, existing is null || StartWithWindows.IsOn, existing is not null && File.Exists(DesktopLink), ExplorerMenu.IsOn);
+
     public static void Install(InstallOptions options, string pages, Action<int, string> report)
     {
         var exe = Path.Combine(options.Directory, ExeName);
@@ -135,7 +139,7 @@ internal static class Installer
     }
 
     private static string StartMenuLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Pluck.lnk");
-    private static string DesktopLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Pluck.lnk");
+    public static string DesktopLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Pluck.lnk");
 
     private static void StopRunning()
     {
@@ -201,10 +205,11 @@ internal static class Installer
         using var key = Registry.CurrentUser.CreateSubKey(UninstallKey);
         key.SetValue("DisplayName", "Pluck");
         key.SetValue("DisplayVersion", Version);
-        key.SetValue("Publisher", "Pluck");
+        key.SetValue("Publisher", "Abudora");
         key.SetValue("InstallLocation", directory);
         key.SetValue("DisplayIcon", exe);
         key.SetValue("UninstallString", $"\"{exe}\" --uninstall");
+        key.SetValue("QuietUninstallString", $"\"{exe}\" --uninstall --silent");
         key.SetValue("URLInfoAbout", Site);
         key.SetValue("EstimatedSize", (int)(new FileInfo(exe).Length / 1024), RegistryValueKind.DWord);
         key.SetValue("NoModify", 1, RegistryValueKind.DWord);

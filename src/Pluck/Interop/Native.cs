@@ -63,6 +63,9 @@ internal static class Native
     public static long Style(nint hwnd) => GetWindowLongPtr(hwnd, -16);
 
     [DllImport("user32.dll")]
+    public static extern uint GetDpiForSystem();
+
+    [DllImport("user32.dll")]
     public static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll")]

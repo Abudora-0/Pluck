@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const host = window.chrome?.webview;
 const send = (message) => host?.postMessage(message);
 
-const hotkeys = { hotkey: 'Ctrl+Space', transferHotkey: 'Ctrl+Alt+M' };
+const hotkeys = { hotkey: 'Ctrl+Space', transferHotkey: 'Ctrl+Alt+M', launchHotkey: 'Ctrl+Alt+O' };
 // Which hotkey is waiting for new keys, if any.
 let capturing = null;
 
@@ -87,6 +87,7 @@ function renderRunning(apps) {
 const hotkeyBoxes = {
   hotkey: { keys: 'keys', button: 'changeHotkey', problem: 'hotkeyProblem' },
   transferHotkey: { keys: 'transferKeys', button: 'changeTransferHotkey', problem: 'transferProblem' },
+  launchHotkey: { keys: 'launchKeys', button: 'changeLaunchHotkey', problem: 'launchProblem' },
 };
 
 function renderHotkeys() {
@@ -168,6 +169,7 @@ host?.addEventListener('message', ({ data }) => {
   if (data.type === 'settings') {
     hotkeys.hotkey = data.hotkey;
     hotkeys.transferHotkey = data.transferHotkey;
+    hotkeys.launchHotkey = data.launchHotkey;
     renderFolders(data.folders);
     renderApps(data.excluded);
     renderHotkeys();

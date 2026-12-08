@@ -279,7 +279,7 @@ mark {
 .row[aria-selected='true'] {
   background: var(--sel-bg);
   color: var(--sel-text);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--lift);
 }
 .row[aria-selected='true'] .rail,
 .row[aria-selected='true'] .path {
@@ -305,7 +305,7 @@ mark {
   color: var(--accent);
 }
 .row.marked[aria-selected='true'] {
-  box-shadow: inset 3px 0 0 var(--accent-ink), 0 6px 18px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 3px 0 0 var(--accent-ink), var(--lift);
 }
 .row.marked[aria-selected='true'] .tag {
   border-color: var(--accent-ink);

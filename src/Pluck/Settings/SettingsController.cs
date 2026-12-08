@@ -17,11 +17,13 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
 
     public string? HotkeyProblem { get; set; }
     public string? TransferHotkeyProblem { get; set; }
+    public string? LaunchHotkeyProblem { get; set; }
 
     public event Action? AddFolderRequested;
     public event Action? FoldersChanged;
     public event Action? HotkeyChanged;
     public event Action? TransferHotkeyChanged;
+    public event Action? LaunchHotkeyChanged;
     public event Action? Changed;
 
     public IWin32Window? Window => _window;
@@ -69,6 +71,8 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
             hotkeyProblem = HotkeyProblem,
             transferHotkey = settings.TransferHotkey,
             transferHotkeyProblem = TransferHotkeyProblem,
+            launchHotkey = settings.LaunchHotkey,
+            launchHotkeyProblem = LaunchHotkeyProblem,
             explorerMenu = settings.ExplorerMenu,
             theme = Theme.Current.Id,
             excluded = settings.ExcludedApps,
@@ -109,22 +113,17 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
                 }
                 break;
             case "transferHotkey":
-                var chosen = HotkeySpec.TryParse(Text("text"));
-                if (chosen is null)
+                if (Choose(Text("text"), settings.LaunchHotkey, "open anything", p => TransferHotkeyProblem = p) is { } transfer)
                 {
-                    TransferHotkeyProblem = "Use Ctrl, Alt or Win together with another key, or a function key.";
-                    Send();
-                }
-                else if (chosen.Text == settings.Hotkey)
-                {
-                    TransferHotkeyProblem = "That is already the summon hotkey.";
-                    Send();
-                }
-                else
-                {
-                    settings.TransferHotkey = chosen.Text;
-                    TransferHotkeyProblem = null;
+                    settings.TransferHotkey = transfer;
                     Apply(TransferHotkeyChanged);
+                }
+                break;
+            case "launchHotkey":
+                if (Choose(Text("text"), settings.TransferHotkey, "move and copy", p => LaunchHotkeyProblem = p) is { } launch)
+                {
+                    settings.LaunchHotkey = launch;
+                    Apply(LaunchHotkeyChanged);
                 }
                 break;
             case "explorerMenu":
@@ -156,6 +155,22 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
                 Apply(null);
                 break;
         }
+    }
+
+    /// <summary>A global hotkey may not be the summon hotkey or the other global one. Null when it cannot be used.</summary>
+    private string? Choose(string text, string other, string otherName, Action<string?> problem)
+    {
+        var chosen = HotkeySpec.TryParse(text);
+        problem(chosen is null ? "Use Ctrl, Alt or Win together with another key, or a function key."
+            : chosen.Text == settings.Hotkey ? "That is already the summon hotkey."
+            : chosen.Text == other ? $"That is already the {otherName} hotkey."
+            : null);
+        if (chosen is null || chosen.Text == settings.Hotkey || chosen.Text == other)
+        {
+            Send();
+            return null;
+        }
+        return chosen.Text;
     }
 
     private void Apply(Action? change)

@@ -221,7 +221,7 @@ h3 {
 .themes {
   margin-top: 10px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
 .theme {
@@ -244,6 +244,7 @@ h3 {
   padding: 0 2px 2px;
   font-family: var(--mono);
   font-size: 12px;
+  white-space: nowrap;
   color: var(--text-2);
 }
 /* Each swatch shows its own theme, whichever one is in use */
@@ -253,7 +254,7 @@ h3 {
   height: 58px;
   border-radius: 8px;
   background: var(--swatch-ground);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px var(--line-2);
   overflow: hidden;
 }
 .swatch::before {
@@ -293,4 +294,10 @@ h3 {
   --swatch-row: #f0f0f0;
   --swatch-text: #8e8e8e;
   --swatch-accent: #ffffff;
+}
+.swatch.light {
+  --swatch-ground: #fafaf9;
+  --swatch-row: #161616;
+  --swatch-text: #8a8a84;
+  --swatch-accent: #111111;
 }

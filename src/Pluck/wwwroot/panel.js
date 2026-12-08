@@ -20,6 +20,7 @@ const state = {
   pendingEnter: null,
   multiple: false,
   marked: [],
+  launch: false,
 };
 
 const query = $('query');
@@ -86,10 +87,11 @@ function startSession(message) {
     pendingEnter: null,
     multiple: message.multiple ?? false,
     marked: [],
+    launch: message.launch ?? false,
   });
   query.value = '';
   endRename(false);
-  $('context').textContent = isFirstRun() ? 'First run' : isTransfer() ? 'Move or copy' : `${isSave() ? 'Save' : isFolderPick() ? 'Select folder' : 'Open'} · ${state.app}`;
+  $('context').textContent = isFirstRun() ? 'First run' : isTransfer() ? 'Move or copy' : state.launch ? 'Open anything' : `${isSave() ? 'Save' : isFolderPick() ? 'Select folder' : 'Open'} · ${state.app}`;
   $('notice').hidden = true;
   renderChrome();
   render();
@@ -130,7 +132,7 @@ function renderFileName() {
   const name = state.fileName || 'No file name yet';
   const dot = state.fileName.lastIndexOf('.');
   // With extensions hidden in Explorer, the dialog's file type says what will be added.
-  const extension = dot > 0 ? '' : state.typeExtension;
+  const extension = dot > 0 ? '' : state.typeExtension || '';
   $('savingName').textContent = name;
   $('savingExt').textContent = extension.toUpperCase();
   $('savingExt').hidden = !extension;
@@ -358,6 +360,10 @@ function renderFooter(view) {
     hints = [key('↵', first), key('Ctrl ↵', second), key('⇧ ↵', 'open'), key('Esc', 'dismiss')];
   } else if (foldersOnly()) {
     hints = [key('↵', enterVerb().toLowerCase()), key('⇧ ↵', 'open'), key('Ctrl P', current()?.pinned ? 'unpin' : 'pin'), key('Esc', 'dismiss')];
+  } else if (state.launch) {
+    hints = state.folders
+      ? [key('↵', 'open'), key('⇧ ↵', 'inside'), key('Tab', 'files'), key('Esc', 'dismiss')]
+      : [key('↵', 'open'), key('Ctrl ↵', 'show'), key('Tab', 'folders'), key('Esc', 'dismiss')];
   } else if (state.folders) {
     hints = [key('↵', 'go'), key('⇧ ↵', 'open'), key('Tab', 'files'), key('Esc', 'dismiss')];
   } else if (state.multiple) {
@@ -433,6 +439,11 @@ function pick(alternate = false) {
     // Ctrl+Enter does the other thing: copy instead of move, or for a file, go to its folder.
     if (isTransfer()) {
       send({ type: 'pick', path: row.path, copy: state.transfer.copy !== alternate });
+      return;
+    }
+    // On its own, Pluck opens what was found. Ctrl+Enter shows it in its folder instead.
+    if (state.launch) {
+      send({ type: 'pick', path: row.path, reveal: alternate });
       return;
     }
     const around = alternate && !foldersOnly();

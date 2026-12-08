@@ -4,10 +4,11 @@
 
 <p align="center">
   <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffd84a?style=flat-square&labelColor=12144b" alt="Website"></a>
-  <img src="https://img.shields.io/badge/version-0.3.1-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.3.1">
+  <img src="https://img.shields.io/badge/version-0.4.0-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.4.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3a2bd6?style=flat-square&labelColor=12144b" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-10-3a2bd6?style=flat-square&labelColor=12144b" alt=".NET 10">
   <img src="https://img.shields.io/badge/telemetry-none-3a2bd6?style=flat-square&labelColor=12144b" alt="No telemetry">
+  <img src="https://img.shields.io/badge/license-MIT-3a2bd6?style=flat-square&labelColor=12144b" alt="MIT license">
 </p>
 
 <p align="center">
@@ -16,7 +17,7 @@
   <a href="https://github.com/Abudora-0/Pluck/releases">Releases</a>
 </p>
 
-Pluck is a small Windows tray app that saves you the folder hunt when another app asks for a file. It puts a search panel next to any Open or Save dialog. Type part of a name, press Enter, and Pluck writes the path into the dialog's file name box and confirms it.
+Pluck is a small Windows tray app that saves you the folder hunt when another app asks for a file. It puts a search panel next to any Open, Save or Select Folder dialog. Type part of a name, press Enter, and Pluck writes the path into the dialog's file name box and confirms it.
 
 Your files stay on your PC. Pluck makes no network calls and has no telemetry.
 
@@ -26,23 +27,26 @@ Your files stay on your PC. Pluck makes no network calls and has no telemetry.
 
 | Build | Size | Needs |
 | --- | --- | --- |
-| [Installer](https://pluck-ochre.vercel.app/downloads/Pluck-Setup-0.3.1-win-x64.exe) | 68 MB | Nothing extra. Start here. |
-| [Standalone zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.3.1-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
-| [Small zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.3.1-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
+| [Installer](https://pluck-ochre.vercel.app/downloads/Pluck-Setup-0.4.0-win-x64.exe) | 68 MB | Nothing extra. Start here. |
+| [Standalone zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.4.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
+| [Small zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.4.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
 
-The installer puts Pluck in `%LOCALAPPDATA%\Programs\Pluck` for you only, so Windows does not ask for administrator rights. It adds a Start menu shortcut and an entry in Installed apps, and running it again updates Pluck and keeps your settings. To remove Pluck, use Installed apps, or run `Pluck.exe --uninstall` from the install folder. For a zip, unzip it anywhere and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
+The installer puts Pluck in `%LOCALAPPDATA%\Programs\Pluck` for you only, so Windows does not ask for administrator rights. It adds a Start menu shortcut and an entry in Installed apps, and running it again updates Pluck and keeps your settings. To remove Pluck, use Installed apps, or run `Pluck.exe --uninstall` from the install folder. For a zip, unzip it anywhere and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed yet, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
+
+For scripts and package managers, `Pluck-Setup-<version>-win-x64.exe --silent` installs with the default options and no window, and `--dir <folder>` picks the folder. A renamed copy needs `--install` as well. `Pluck.exe --uninstall --silent` removes it quietly and keeps your settings.
 
 The same files are attached to each [GitHub release](https://github.com/Abudora-0/Pluck/releases), with SHA-256 checksums on the website and in the release notes.
 
 ## Using it
 
-Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downloads. Right click the tray icon for Settings, Rescan folders, Open log and Quit. Starting Pluck a second time opens Settings.
+Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downloads. Right click the tray icon for Settings, Rescan folders, Open log, Check for updates and Quit. Check for updates opens the download page, since Pluck itself never goes online. Starting Pluck a second time opens Settings.
 
 | Key | What it does |
 | --- | --- |
 | Up, Down, Page Up, Page Down | Move through results |
 | Enter | Open mode: pick the file. Save mode: save into the folder. If the dialog has no file name yet, it only moves the dialog to the folder and leaves the cursor in the name box |
 | Ctrl+Enter | Open mode: move the dialog to the folder of the selected file without picking it |
+| Ctrl+M or Ctrl+click | When the dialog takes several files: mark or unmark a file. Enter then picks every marked file. Marked files have to be in one folder |
 | Tab | Open mode: switch between files and folders. In Save and Move or copy, or with no results: search every local drive |
 | Ctrl+E | Search every local drive, even when the index has some results |
 | Right arrow | Open the selected folder (Save mode and the folders view in Open mode) |
@@ -51,12 +55,19 @@ Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downl
 | Ctrl+N | Add a folder to the index |
 | Ctrl+P | Save mode: pin or unpin the selected folder |
 | Esc | Dismiss and return to the dialog |
+| Ctrl+Alt+O | Anywhere: open any file or folder you search for (see below) |
 | Ctrl+Alt+M | In File Explorer: move the selected files to a folder you search for (see below) |
 | Ctrl+Space | On a dialog: bring the panel back or focus it. In the panel: hide it |
 
 Ctrl+Space is only registered while a file dialog or the panel is active, so it keeps its usual meaning everywhere else. You can change it in Settings.
 
-Settings also has a Theme choice, Black and white (the default) or Indigo, and it applies at once.
+Select Folder pickers get the folders view, and Enter hands the folder to the app.
+
+Settings also has a Theme choice, Black and white (the default), Indigo or Light, and it applies at once.
+
+## Opening anything
+
+Press Ctrl+Alt+O anywhere and the panel opens on its own, in the middle of the screen. Search the way you do beside a dialog, and Enter opens the file or folder with its usual app. Ctrl+Enter shows it in File Explorer instead, Tab switches to folders and Esc closes the panel. You can change the shortcut in Settings.
 
 ## Moving and copying files
 
@@ -71,13 +82,13 @@ It reads the selection from the front Explorer window. With several tabs open it
 
 ## How it works
 
-Pluck listens for new windows with `SetWinEventHook`. Anything with the class `#32770` gets a closer look through UI Automation, and it counts as a file dialog if it has a file name box and an Open or Save button. Folder pickers are ignored.
+Pluck listens for new windows with `SetWinEventHook`. Anything with the class `#32770` gets a closer look through UI Automation, and it counts as a file dialog if it has a file name box and an Open, Save or Select Folder button.
 
 To fill the dialog, Pluck writes the path through UI Automation and presses the default button. If that fails it types the path instead, and if typing fails too it copies the path to the clipboard and tells you.
 
 The index is held in memory for fuzzy matching and saved in SQLite, with `FileSystemWatcher` keeping each folder current. Results are ranked by how recently you used them, then by your history in the app that opened the dialog, then by how well the name matches.
 
-The panel is drawn with WebView2, which would otherwise talk to Microsoft in the background. Pluck turns those services off and blocks all name resolution for its browser processes.
+The panel is drawn with WebView2, which would otherwise talk to Microsoft in the background. Pluck turns those services off and blocks all name resolution for its browser processes. After two minutes without a dialog it closes the browser processes to give their memory back, and loads them again on the next dialog.
 
 ## Where it stores things
 
@@ -92,7 +103,7 @@ Set the `PLUCK_DATA` environment variable to use a different folder, which is ha
 
 ## Limits
 
-Pluck doesn't work with apps running as administrator or with custom file dialogs that aren't the standard Windows ones. It doesn't index network drives, cloud drives or a whole drive. Folder pickers (Select Folder) are left alone.
+Windows keeps Pluck out of apps running as administrator. Pluck tells you once per app when that happens, and starting Pluck as administrator works around it. Custom file dialogs that aren't the standard Windows ones are not supported. It doesn't index network drives, cloud drives or a whole drive.
 
 ## Performance
 
@@ -102,7 +113,7 @@ Measured on an 8 core PC at 125% display scaling, with the panel running as in n
 - Searching the in-memory index alone takes 5 to 25 ms for most queries in a synthetic 200,000 entry index, and up to about 55 ms for the hardest fuzzy ones
 - The panel is on screen roughly 0.1 to 0.5 s after a dialog opens
 - Starting up takes about 4 s including WebView2, and indexing 55,000 files takes about 6 s
-- Idle CPU is effectively zero. Memory is about 130 MB for Pluck plus 100 to 300 MB of WebView2 processes
+- Idle CPU is effectively zero. Memory is about 130 MB for Pluck plus 100 to 300 MB of WebView2 processes, and the WebView2 part is released after two minutes idle. The first dialog after that shows the panel at once and its results about 3 to 5 s later
 
 Searching every local drive finds files within about half a second and finishes the whole walk in about 5 to 8 s.
 
@@ -132,11 +143,23 @@ To make a copy you can keep outside the source folder:
 dotnet publish src/Pluck -c Release -r win-x64 --self-contained false -o publish
 ```
 
-The installer is the standalone build with the app's pages packed inside it. Publish it, then rename `Pluck.exe` to `Pluck-Setup-<version>-win-x64.exe`. The name is what makes it run as Setup, and it installs per user with no administrator rights. The installed copy removes itself with `Pluck.exe --uninstall`.
+The release script builds all three downloads for the version in `Directory.Build.props` into `dist`, prints their sizes and SHA-256, and writes the winget manifest to `packaging/winget`.
 
 ```powershell
-dotnet publish src/Pluck -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Installer=true -o dist/setup
+.\scriptselease.ps1
 ```
+
+The installer is the standalone build with the app's pages packed inside it. Its name, `Pluck-Setup-<version>-win-x64.exe`, or the `--install` switch is what makes it run as Setup, and it installs per user with no administrator rights.
+
+### Code signing
+
+The script signs every exe once a code signing certificate is in your certificate store. Set its thumbprint before running it:
+
+```powershell
+$env:PLUCK_SIGN_THUMBPRINT = '<certificate thumbprint>'
+```
+
+It needs `signtool.exe` from the Windows SDK and timestamps with DigiCert unless `PLUCK_SIGN_TIMESTAMP` names another server. A certificate on a hardware token or in a cloud HSM works the same way, as long as Windows lists it under your personal certificates. Without a thumbprint the files are left unsigned and the script says so.
 
 Unit tests:
 
@@ -162,6 +185,14 @@ The site is deployed by hand because the download zips aren't kept in git. Copy 
 ```powershell
 vercel deploy --prod --cwd site
 ```
+
+## Privacy
+
+Pluck never connects to the internet. It sends no telemetry, has no accounts and checks for no updates on its own. Your index, history and settings stay in `%LOCALAPPDATA%\Pluck` and leave your PC only if you copy them yourself. The website has no analytics or cookies.
+
+## License
+
+Pluck is released under the [MIT license](LICENSE).
 
 ## Fonts
 

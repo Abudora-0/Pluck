@@ -715,6 +715,11 @@ h1 .pulled {
   border-top: 1px solid rgba(236, 235, 255, 0.22);
   font-size: 15px;
 }
+.bottom .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
 
 @media (max-width: 940px) {
   .hero,

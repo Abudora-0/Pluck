@@ -29,6 +29,7 @@ internal sealed class AppController : ApplicationContext
     private readonly DialogWatcher _watcher;
     private readonly HotkeyWindow _hotkey = new();
     private readonly HotkeyWindow _transferKey = new();
+    private readonly HotkeyWindow _launchKey = new();
     private readonly Dictionary<nint, DialogSession> _sessions = [];
     private readonly HashSet<string> _toldAboutAdmin = new(StringComparer.OrdinalIgnoreCase);
     private readonly SettingsController _settingsWindow;
@@ -39,7 +40,7 @@ internal sealed class AppController : ApplicationContext
     private WebWindow? _panelWindow;
     private PanelController? _panel;
     private DialogSession? _active;
-    private DialogSession? _transfer;
+    private DialogSession? _detached;
     private nint _lastExplorer;
     private long _lastExplorerAt;
     private bool _askingForFolder;
@@ -69,9 +70,10 @@ internal sealed class AppController : ApplicationContext
         _settingsWindow.FoldersChanged += () => _indexer.SetRoots(_settings.Folders);
         _settingsWindow.HotkeyChanged += CheckHotkey;
         _settingsWindow.TransferHotkeyChanged += () => RegisterTransferHotkey();
+        _settingsWindow.LaunchHotkeyChanged += () => RegisterLaunchHotkey();
         _settingsWindow.Changed += () => _settingsStore.Save(_settings);
 
-        _tray = new Tray(OpenSettings, () => _indexer.SetRoots(_settings.Folders), OpenLog, ExitThread);
+        _tray = new Tray(OpenSettings, () => _indexer.SetRoots(_settings.Folders), OpenLog, CheckForUpdates, ExitThread);
         Start();
     }
 
@@ -101,6 +103,7 @@ internal sealed class AppController : ApplicationContext
             _panel.Attach();
             _panel.Picked += Pick;
             _panel.PickedMany += PickMany;
+            _panel.Launched += OpenFound;
             _panel.Dismissed += Dismiss;
             _panel.Transferred += Transfer;
             _panel.AddFolderRequested += () => AddFolder(owner: null);
@@ -119,6 +122,8 @@ internal sealed class AppController : ApplicationContext
             _hotkey.Pressed += OnHotkey;
             _transferKey.Pressed += () => StartTransfer(fromMenu: false);
             if (!RegisterTransferHotkey()) _tray.Toast($"{TransferSpec().Text} is taken by another app. Pick another in Settings to move files with Pluck.");
+            _launchKey.Pressed += StartLaunch;
+            if (!RegisterLaunchHotkey()) Log.Write("The open anything hotkey is taken, settings will say so");
             if (_settings.ExplorerMenu) ExplorerMenu.Set(true);
             _watcher.Start();
 
@@ -179,10 +184,10 @@ internal sealed class AppController : ApplicationContext
             _lastExplorerAt = Environment.TickCount64;
         }
         if (_panel is null || hwnd == 0 || _panel.Owns(announced) || _panel.Owns(hwnd)) return;
-        if (_transfer is not null)
+        if (_detached is not null)
         {
             // Clicking anywhere else walks away from a move or copy.
-            EndTransfer();
+            EndDetached();
             return;
         }
         if (_sessions.TryGetValue(hwnd, out var session))
@@ -201,7 +206,7 @@ internal sealed class AppController : ApplicationContext
 
     private void Activate(DialogSession session, bool takeFocus)
     {
-        EndTransfer();
+        EndDetached();
         _active = session;
         RegisterHotkey();
         if (session.Dismissed) _panel!.Hide();
@@ -241,9 +246,9 @@ internal sealed class AppController : ApplicationContext
     private void Dismiss()
     {
         var session = _panel!.Session;
-        if (session?.Transfer is not null)
+        if (session is { Transfer: not null } or { Launch: true })
         {
-            EndTransfer();
+            EndDetached();
             if (Native.IsWindow(session.Handle)) Native.Focus(session.Handle);
             return;
         }
@@ -259,7 +264,7 @@ internal sealed class AppController : ApplicationContext
         try
         {
             if (_panel is null || _askingForFolder) return;
-            if (_transfer is not null)
+            if (_detached is not null)
             {
                 Dismiss();
                 return;
@@ -282,10 +287,10 @@ internal sealed class AppController : ApplicationContext
             var anchor = explorer != 0 ? explorer : window;
             Native.GetWindowThreadProcessId(anchor, out var process);
             var info = new DialogInfo(anchor, "explorer.exe", process, DialogMode.Save, "", "", Native.Bounds(anchor));
-            _transfer = new DialogSession(info) { Transfer = source };
+            _detached = new DialogSession(info) { Transfer = source };
             _active = null;
             _hotkey.Unregister();
-            _panel.Show(_transfer, activate: true);
+            _panel.Show(_detached, activate: true);
         }
         catch (Exception e)
         {
@@ -293,10 +298,57 @@ internal sealed class AppController : ApplicationContext
         }
     }
 
-    private void EndTransfer()
+    /// <summary>Pluck on its own hotkey: find any file or folder and open it, with no dialog involved.</summary>
+    private void StartLaunch()
     {
-        if (_transfer is not { } session) return;
-        _transfer = null;
+        if (_panel is null || _askingForFolder) return;
+        if (_detached is not null)
+        {
+            Dismiss();
+            return;
+        }
+
+        var window = Native.GetForegroundWindow();
+        if (_panel.Owns(window)) return;
+        // Over a dialog, the dialog's own panel is what helps.
+        if (_sessions.TryGetValue(window, out var dialog))
+        {
+            dialog.Dismissed = false;
+            Activate(dialog, takeFocus: true);
+            return;
+        }
+
+        Native.GetWindowThreadProcessId(window, out var process);
+        var info = new DialogInfo(window, "Pluck", process, DialogMode.Open, "", "", Native.Bounds(window));
+        _detached = new DialogSession(info) { Launch = true };
+        _active = null;
+        _hotkey.Unregister();
+        _panel.Show(_detached, activate: true);
+    }
+
+    private void OpenFound(DialogSession session, string path, bool reveal)
+    {
+        EndDetached();
+        try
+        {
+            var start = reveal
+                ? new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"")
+                : new ProcessStartInfo(path) { UseShellExecute = true };
+            Process.Start(start)?.Dispose();
+            Log.Write($"{(reveal ? "Showed" : "Opened")} {path}");
+            _usage.Record(path, session.Info.ProcessName, PickAction.Open, DateTime.UtcNow);
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Log.Write($"Opening {path} failed: {e.Message}");
+            _tray.Toast($"Windows couldn't open {Path.GetFileName(path)}. It may have no app to open it with.");
+        }
+    }
+
+    private void EndDetached()
+    {
+        if (_detached is not { } session) return;
+        _detached = null;
         _panel!.Forget(session);
     }
 
@@ -305,7 +357,7 @@ internal sealed class AppController : ApplicationContext
         try
         {
             var items = TransferPlan.Remaining(session.Transfer!.Items, destination, copy);
-            EndTransfer();
+            EndDetached();
             if (Native.IsWindow(session.Handle)) Native.Focus(session.Handle);
 
             var outcome = await FileTransfer.Run(items, destination, copy);
@@ -463,6 +515,15 @@ internal sealed class AppController : ApplicationContext
         return ok;
     }
 
+    private bool RegisterLaunchHotkey()
+    {
+        var spec = HotkeySpec.TryParse(_settings.LaunchHotkey) ?? HotkeySpec.TryParse(new AppSettings().LaunchHotkey)!;
+        var ok = _launchKey.Register(spec);
+        if (!ok) Log.Write($"Hotkey {spec.Text} is taken by another app");
+        _settingsWindow.LaunchHotkeyProblem = ok ? null : $"Another app is already using {spec.Text}.";
+        return ok;
+    }
+
     /// <summary>Tries a newly chosen hotkey so settings can say if something else owns it.</summary>
     private void CheckHotkey()
     {
@@ -476,6 +537,9 @@ internal sealed class AppController : ApplicationContext
         if (_environment is not null) _settingsWindow.Open();
     }
 
+    private static void CheckForUpdates() =>
+        Process.Start(new ProcessStartInfo($"{Setup.Installer.Site}/#download") { UseShellExecute = true })?.Dispose();
+
     private static void OpenLog()
     {
         if (File.Exists(AppPaths.Log)) Process.Start(new ProcessStartInfo(AppPaths.Log) { UseShellExecute = true });
@@ -486,6 +550,7 @@ internal sealed class AppController : ApplicationContext
         _watcher.Dispose();
         _hotkey.Dispose();
         _transferKey.Dispose();
+        _launchKey.Dispose();
         _tray.Dispose();
         _panelWindow?.Dispose();
         _indexer.Dispose();

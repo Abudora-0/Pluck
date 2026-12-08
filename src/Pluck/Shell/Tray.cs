@@ -4,7 +4,7 @@ internal sealed class Tray : IDisposable
 {
     private readonly NotifyIcon _icon;
 
-    public Tray(Action openSettings, Action rescan, Action openLog, Action quit)
+    public Tray(Action openSettings, Action rescan, Action openLog, Action checkForUpdates, Action quit)
     {
         var menu = new ContextMenuStrip
         {
@@ -15,6 +15,9 @@ internal sealed class Tray : IDisposable
         menu.Items.Add(Item("Settings", openSettings));
         menu.Items.Add(Item("Rescan folders", rescan));
         menu.Items.Add(Item("Open log", openLog));
+        menu.Items.Add(new ToolStripSeparator());
+        // Pluck never connects to anything itself, so this opens the download page to compare versions.
+        menu.Items.Add(Item($"Check for updates (you have {Setup.Installer.Version})", checkForUpdates));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(Item("Quit Pluck", quit));
 

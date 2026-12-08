@@ -5,16 +5,17 @@ namespace Pluck;
 internal static class Program
 {
     [STAThread]
-    private static void Main(string[] args)
+    private static int Main(string[] args)
     {
         if (DetectSetup(args) is { } setup)
         {
             // Setup runs next to a Pluck that is already running, so it takes no part in the single-instance rules below.
+            var directory = args.SkipWhile(a => a != "--dir").Skip(1).FirstOrDefault();
+            if (args.Contains("--silent")) return SilentSetup.Run(setup, directory);
             ApplicationConfiguration.Initialize();
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
-            var directory = args.SkipWhile(a => a != "--dir").Skip(1).FirstOrDefault();
             Application.Run(new SetupController(setup, directory));
-            return;
+            return 0;
         }
 
         using var single = new Mutex(initiallyOwned: true, @"Local\Pluck", out var isFirst);
@@ -25,7 +26,7 @@ internal static class Program
             // The right-click menu passes --transfer. Starting Pluck any other way is how people look
             // for its window, so show settings.
             (args.Contains("--transfer") ? transferLaunch : secondLaunch).Set();
-            return;
+            return 0;
         }
 
         ApplicationConfiguration.Initialize();
@@ -43,12 +44,17 @@ internal static class Program
         Application.Run(app);
         wait.Unregister(null);
         transferWait.Unregister(null);
+        return 0;
     }
 
-    /// <summary>The download is named Pluck-Setup-... and installs itself. The installed copy removes itself with --uninstall.</summary>
+    /// <summary>
+    /// The download is named Pluck-Setup-... and installs itself, or is told to with --install when a package manager
+    /// renames it. The installed copy removes itself with --uninstall.
+    /// </summary>
     private static SetupMode? DetectSetup(string[] args)
     {
         if (args.Contains("--uninstall")) return SetupMode.Uninstall;
+        if (args.Contains("--install")) return SetupMode.Install;
         return Path.GetFileName(Environment.ProcessPath)?.StartsWith("Pluck-Setup", StringComparison.OrdinalIgnoreCase) == true
             ? SetupMode.Install
             : null;

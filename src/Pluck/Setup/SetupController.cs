@@ -102,6 +102,7 @@ internal sealed class SetupController : ApplicationContext
     private void SendState()
     {
         var uninstalling = _mode == SetupMode.Uninstall;
+        var defaults = Installer.DefaultOptions(_directory, _existing);
         _window.Post(new
         {
             type = "setup",
@@ -111,16 +112,9 @@ internal sealed class SetupController : ApplicationContext
             directory = _directory,
             running = Installer.IsRunning(),
             dataDirectory = AppPaths.Data,
-            options = new
-            {
-                startup = _existing is null || StartWithWindows.IsOn,
-                desktop = _existing is not null && File.Exists(DesktopLink),
-                menu = ExplorerMenu.IsOn,
-            },
+            options = new { startup = defaults.StartWithWindows, desktop = defaults.DesktopShortcut, menu = defaults.ExplorerMenu },
         });
     }
-
-    private static string DesktopLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Pluck.lnk");
 
     private void ChooseDirectory()
     {

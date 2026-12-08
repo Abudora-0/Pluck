@@ -1,6 +1,12 @@
 <Project>
   <PropertyGroup>
-    <Version>0.3.1</Version>
+    <Version>0.4.0</Version>
+    <Product>Pluck</Product>
+    <Company>Abudora</Company>
+    <Authors>Abudora</Authors>
+    <Copyright>Copyright (c) 2026 Abudora</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

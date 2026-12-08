@@ -7,6 +7,7 @@ public sealed class AppSettings
     public List<string> Folders { get; set; } = [];
     public string Hotkey { get; set; } = "Ctrl+Space";
     public string TransferHotkey { get; set; } = "Ctrl+Alt+M";
+    public string LaunchHotkey { get; set; } = "Ctrl+Alt+O";
     public bool ExplorerMenu { get; set; }
     public string Theme { get; set; } = "mono";
     public List<string> ExcludedApps { get; set; } = [];

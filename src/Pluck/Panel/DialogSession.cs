@@ -17,6 +17,9 @@ internal sealed class DialogSession(DialogInfo info)
     /// <summary>Set when this session moves or copies files from File Explorer instead of filling a dialog.</summary>
     public TransferSource? Transfer { get; init; }
 
+    /// <summary>Set when Pluck was opened on its own hotkey to open a file or folder, with no dialog behind it.</summary>
+    public bool Launch { get; init; }
+
     public nint Handle => Info.Handle;
     public DialogMode Mode => Info.Mode;
 }

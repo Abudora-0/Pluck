@@ -1,9 +1,9 @@
-const { work, sleep, until, check, checks, spawn, spawnSync, fs, path, page } = require('./lib');
+const { work, setupBuild, sleep, until, check, checks, spawn, spawnSync, fs, path, page } = require('./lib');
 const run = work('setup-fail');
 fs.rmSync(run, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 fs.mkdirSync(path.join(run, 'shots'), { recursive: true });
-const setupExe = path.join(run, 'Pluck-Setup-0.2.0-win-x64.exe');
-fs.copyFileSync('D:/Code/Personal Projects/Pluck/dist/setup-build/Pluck.exe', setupExe);
+const setupExe = path.join(run, 'Pluck-Setup-test-win-x64.exe');
+fs.copyFileSync(setupBuild, setupExe);
 const env = { ...process.env, PLUCK_DATA: path.join(run, 'data'), WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9361' };
 const uninstallKey = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Pluck';
 (async () => {
