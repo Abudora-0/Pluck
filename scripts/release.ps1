@@ -67,7 +67,7 @@ Get-Item $setup, "$standalone.zip", "$small.zip" | ForEach-Object {
 # release, whose files stay put, where the site keeps only the newest.
 $manifests = "$root\packaging\winget\manifests\a\Abudora\Pluck\$version"
 New-Item -ItemType Directory -Force $manifests | Out-Null
-$schema = '1.9.0'
+$schema = '1.28.0'
 $hash = (Get-FileHash $setup -Algorithm SHA256).Hash
 $common = "PackageIdentifier: Abudora.Pluck`nPackageVersion: $version"
 $files = @{
