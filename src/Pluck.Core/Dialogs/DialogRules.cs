@@ -7,6 +7,8 @@ public enum DialogMode
 {
     Open,
     Save,
+    /// <summary>A Select Folder picker: the answer is a folder, never a file.</summary>
+    Folder,
 }
 
 public static partial class DialogRules
@@ -29,7 +31,7 @@ public static partial class DialogRules
         var text = buttonText.Replace("&", "").Trim();
 
         // Folder pickers share the 1152 edit but their button chooses a folder.
-        if (text.Contains("folder", StringComparison.OrdinalIgnoreCase)) return null;
+        if (text.Contains("folder", StringComparison.OrdinalIgnoreCase)) return DialogMode.Folder;
         if (nameBoxId == SaveNameHost) return DialogMode.Save;
         return text.StartsWith("Save", StringComparison.OrdinalIgnoreCase) ? DialogMode.Save : DialogMode.Open;
     }

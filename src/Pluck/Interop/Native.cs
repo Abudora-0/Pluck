@@ -57,6 +57,11 @@ internal static class Native
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(nint hwnd, out uint processId);
 
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern nint GetWindowLongPtr(nint hwnd, int index);
+
+    public static long Style(nint hwnd) => GetWindowLongPtr(hwnd, -16);
+
     [DllImport("user32.dll")]
     public static extern nint GetForegroundWindow();
 

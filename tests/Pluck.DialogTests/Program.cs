@@ -5,7 +5,25 @@ using Pluck.Core.Dialogs;
 using Pluck.Core.Search;
 using Pluck.Dialogs;
 
-// Opens real Open and Save dialogs in another process, then detects and fills them the way Pluck does.
+// Opens real Open, Save and Select Folder dialogs in another process, then detects and fills them the way Pluck does.
+if (args is ["--pick-folder", var initial])
+{
+    // Windows PowerShell only has the old tree style folder browser, so this program shows the modern one itself.
+    string? chosen = null;
+    var thread = new Thread(() =>
+    {
+        using var picker = new FolderBrowserDialog { InitialDirectory = initial };
+        using var owner = new Form { TopMost = true };
+        chosen = picker.ShowDialog(owner) == DialogResult.OK ? picker.SelectedPath : null;
+    });
+    thread.SetApartmentState(ApartmentState.STA);
+    thread.Start();
+    thread.Join();
+    Console.OutputEncoding = Encoding.UTF8;
+    Console.WriteLine(chosen is null ? "CANCEL" : "OK:" + chosen);
+    return 0;
+}
+
 var work = Path.Combine(Path.GetTempPath(), "pluck-dialog-tests");
 var elsewhere = Path.Combine(work, "elsewhere folder");
 var start = Path.Combine(work, "start");
@@ -15,6 +33,8 @@ Environment.SetEnvironmentVariable("PLUCK_DATA", Path.Combine(work, "data"));
 
 var picture = Path.Combine(elsewhere, "holiday photo ü.png");
 File.WriteAllText(picture, "x");
+var second = Path.Combine(elsewhere, "second.png");
+File.WriteAllText(second, "x");
 // No extension, like the name the dialog shows when Explorer hides extensions. The dialog adds it.
 var saved = Path.Combine(elsewhere, "Report_final");
 
@@ -28,6 +48,9 @@ var cases = new[]
         DialogMode.Open, "", FileFilter.All, picture),
     new Case("Save, old style", "SaveFileDialog", "$d.AutoUpgradeEnabled = $false; $d.FileName = 'Report_final.txt'",
         DialogMode.Save, "Report_final.txt", FileFilter.All, saved),
+    new Case("Open several", "OpenFileDialog", "$d.Multiselect = $true",
+        DialogMode.Open, "", FileFilter.All, $"\"{picture}\" \"{second}\"") { Many = true, Expected = $"{picture}|{second}" },
+    new Case("Select folder", "", "", DialogMode.Folder, "", FileFilter.All, elsewhere) { PicksFolder = true },
 };
 
 var failures = 0;
@@ -49,18 +72,19 @@ List<string> Run(Case test)
         $d.InitialDirectory = '{{start}}'
         {{test.Setup}}
         $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
-        if ($d.ShowDialog($owner) -eq 'OK') { 'OK:' + $d.FileName } else { 'CANCEL' }
+        if ($d.ShowDialog($owner) -eq 'OK') { 'OK:' + ($d.FileNames -join '|') } else { 'CANCEL' }
         """;
-    var info = new ProcessStartInfo("powershell.exe")
+    var info = new ProcessStartInfo(test.PicksFolder ? Environment.ProcessPath! : "powershell.exe")
     {
         RedirectStandardOutput = true,
         StandardOutputEncoding = Encoding.UTF8,
         RedirectStandardError = true,
         CreateNoWindow = true,
     };
-    foreach (var argument in new[] { "-NoProfile", "-Sta", "-EncodedCommand",
-        Convert.ToBase64String(Encoding.Unicode.GetBytes(script)) })
-        info.ArgumentList.Add(argument);
+    var arguments = test.PicksFolder
+        ? new[] { "--pick-folder", start }
+        : ["-NoProfile", "-Sta", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script))];
+    foreach (var argument in arguments) info.ArgumentList.Add(argument);
 
     using var process = Process.Start(info)!;
     // PowerShell writes progress noise there; drain it so it cannot fill up and stall the script.
@@ -87,6 +111,7 @@ List<string> Run(Case test)
         Console.WriteLine($"      {dialog.ProcessName} {dialog.Mode} name=\"{dialog.FileName}\" type=\"{dialog.FileType}\"");
 
         if (dialog.Mode != test.Mode) problems.Add($"Mode was {dialog.Mode}.");
+        if (dialog.Multiple != test.Many) problems.Add($"Multiple was {dialog.Multiple}.");
         // Explorer settings decide whether the extension is shown.
         if (dialog.FileName != test.FileName && dialog.FileName != Path.GetFileNameWithoutExtension(test.FileName))
             problems.Add($"File name was \"{dialog.FileName}\".");
@@ -98,7 +123,7 @@ List<string> Run(Case test)
 
         var output = process.StandardOutput.ReadToEndAsync();
         if (!output.Wait(TimeSpan.FromSeconds(10))) problems.Add("The dialog did not close.");
-        else if (output.Result.Trim() != "OK:" + test.Target + test.Added)
+        else if (output.Result.Trim() != "OK:" + (test.Expected ?? test.Target + test.Added))
             problems.Add($"The app received \"{output.Result.Trim()}\".");
         return problems;
     }
@@ -113,6 +138,15 @@ internal sealed record Case(
 {
     /// <summary>What the dialog is expected to append to the path it was given.</summary>
     public string Added { get; init; } = "";
+
+    /// <summary>An Open dialog that takes several files.</summary>
+    public bool Many { get; init; }
+
+    /// <summary>What the app should receive, when it is not simply the target.</summary>
+    public string? Expected { get; init; }
+
+    /// <summary>Shows a modern Select Folder picker from this program instead of a PowerShell dialog.</summary>
+    public bool PicksFolder { get; init; }
 }
 
 internal static class TopWindows

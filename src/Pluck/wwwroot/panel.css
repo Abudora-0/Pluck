@@ -296,6 +296,22 @@ mark {
   color: var(--sel-strong);
 }
 
+/* Files marked to pick together */
+.row.marked {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.row.marked .tag {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.row.marked[aria-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--accent-ink), 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.row.marked[aria-selected='true'] .tag {
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+
 /* Compact rows under the "start typing" headline */
 .row.compact {
   grid-template-columns: 52px minmax(0, 1fr);

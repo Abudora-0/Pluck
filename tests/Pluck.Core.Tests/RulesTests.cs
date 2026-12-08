@@ -16,12 +16,14 @@ public class RulesTests
     public void Classifies_file_dialogs(string nameBox, string button, DialogMode expected) =>
         Assert.Equal(expected, DialogRules.Classify(nameBox, button));
 
+    [Theory]
+    [InlineData("Select Folder")]
+    [InlineData("&Select folder")]
+    public void Recognises_folder_pickers(string button) =>
+        Assert.Equal(DialogMode.Folder, DialogRules.Classify("1152", button));
+
     [Fact]
-    public void Folder_pickers_and_other_windows_are_ignored()
-    {
-        Assert.Null(DialogRules.Classify("1152", "Select Folder"));
-        Assert.Null(DialogRules.Classify(null, "OK"));
-    }
+    public void Other_windows_are_ignored() => Assert.Null(DialogRules.Classify(null, "OK"));
 
     [Theory]
     [InlineData("All files (*.*)", FileFilter.All)]

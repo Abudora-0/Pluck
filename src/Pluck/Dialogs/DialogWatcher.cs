@@ -18,6 +18,7 @@ internal sealed class DialogWatcher : IDisposable
     private readonly Dictionary<nint, nint> _moveHooks = [];
     private readonly HashSet<nint> _known = [];
     private readonly HashSet<nint> _inspecting = [];
+    private readonly HashSet<nint> _blocked = [];
 
     public DialogWatcher() => _callback = OnEvent;
 
@@ -25,6 +26,8 @@ internal sealed class DialogWatcher : IDisposable
     public event Action<nint>? Closed;
     public event Action<nint>? Moved;
     public event Action<nint>? ForegroundChanged;
+    /// <summary>A file dialog Pluck cannot reach, with the name of its app.</summary>
+    public event Action<string>? Blocked;
 
     public void Start()
     {
@@ -61,21 +64,26 @@ internal sealed class DialogWatcher : IDisposable
 
     private async void Consider(nint hwnd)
     {
-        if (hwnd == 0 || _known.Contains(hwnd) || Native.ClassName(hwnd) != DialogRules.WindowClass) return;
+        if (hwnd == 0 || _known.Contains(hwnd) || _blocked.Contains(hwnd) || Native.ClassName(hwnd) != DialogRules.WindowClass) return;
         if (!_inspecting.Add(hwnd)) return;
         try
         {
             // The window is often announced before its controls exist, so look a few times.
-            var info = await Task.Run(async () =>
+            var (info, blockedApp) = await Task.Run(async () =>
             {
                 for (var attempt = 0; attempt < InspectAttempts && Native.IsWindow(hwnd); attempt++)
                 {
-                    if (DialogInspector.Inspect(hwnd) is { } found) return found;
+                    if (DialogInspector.Inspect(hwnd) is { } found) return (found, (string?)null);
+                    if (DialogInspector.BlockedApp(hwnd) is { } app) return ((DialogInfo?)null, app);
                     await Task.Delay(InspectPause);
                 }
-                return null;
+                return (null, (string?)null);
             });
-            _ui.Post(_ => Accept(hwnd, info), null);
+            _ui.Post(_ =>
+            {
+                if (blockedApp is not null) Refuse(hwnd, blockedApp);
+                else Accept(hwnd, info);
+            }, null);
         }
         catch (Exception e)
         {
@@ -100,9 +108,17 @@ internal sealed class DialogWatcher : IDisposable
         Opened?.Invoke(info);
     }
 
+    private void Refuse(nint hwnd, string app)
+    {
+        if (!_inspecting.Remove(hwnd) || !_blocked.Add(hwnd)) return;
+        Log.Write($"Dialog {hwnd:X} in {app} runs as administrator, so Pluck cannot reach it");
+        Blocked?.Invoke(app);
+    }
+
     private void Forget(nint hwnd)
     {
         _inspecting.Remove(hwnd);
+        _blocked.Remove(hwnd);
         if (!_known.Remove(hwnd)) return;
         if (_moveHooks.Remove(hwnd, out var hook)) Native.UnhookWinEvent(hook);
         Log.Write($"Dialog {hwnd:X} closed");

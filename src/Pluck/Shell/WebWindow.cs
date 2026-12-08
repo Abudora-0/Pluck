@@ -21,9 +21,13 @@ internal sealed class WebWindow : Form
 
     private readonly bool _floating;
     private readonly Backdrop? _backdrop;
-    private readonly WebView2 _web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Theme.Current.Panel };
-    private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private WebView2 _web = NewView();
+    private TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private float _scale = 1;
+    private CoreWebView2Environment? _environment;
+    private string _page = "";
+    private string? _root;
+    private Task? _waking;
 
     public WebWindow(bool floating)
     {
@@ -72,8 +76,45 @@ internal sealed class WebWindow : Form
         }
     }
 
+    private static WebView2 NewView() => new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Theme.Current.Panel };
+
+    /// <summary>True once <see cref="Sleep"/> has let the browser go. <see cref="Wake"/> loads the page again.</summary>
+    public bool IsAsleep { get; private set; }
+
+    /// <summary>Lets go of the browser behind a hidden window, which frees most of the memory it holds.</summary>
+    public void Sleep()
+    {
+        if (IsAsleep || Visible || _environment is null) return;
+        IsAsleep = true;
+        Controls.Remove(_web);
+        _web.Dispose();
+        _web = NewView();
+        Controls.Add(_web);
+        _ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    /// <summary>Loads the page again after <see cref="Sleep"/>, and completes once it is ready for messages.</summary>
+    public Task Wake() => IsAsleep ? _waking ??= WakeUp() : Task.CompletedTask;
+
+    private async Task WakeUp()
+    {
+        try
+        {
+            await LoadPage(_environment!, _page, _root);
+            await Ready.WaitAsync(TimeSpan.FromSeconds(20));
+            IsAsleep = false;
+        }
+        finally
+        {
+            _waking = null;
+        }
+    }
+
     public async Task LoadPage(CoreWebView2Environment environment, string page, string? root = null)
     {
+        _environment = environment;
+        _page = page;
+        _root = root;
         _ = Handle;
         await _web.EnsureCoreWebView2Async(environment);
         var core = _web.CoreWebView2;

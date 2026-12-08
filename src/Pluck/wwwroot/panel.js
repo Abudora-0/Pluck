@@ -18,17 +18,23 @@ const state = {
   index: null,
   selected: 0,
   pendingEnter: null,
+  multiple: false,
+  marked: [],
 };
 
 const query = $('query');
 const body = $('body');
 
 const isSave = () => state.mode === 'save';
+const isFolderPick = () => state.mode === 'folder';
+// Save, Move or copy and Select Folder all want a folder, so they only list folders.
+const foldersOnly = () => isSave() || isFolderPick();
 const isFirstRun = () => state.mode === 'firstRun';
 const isTransfer = () => state.transfer !== null;
 // With no file name there is nothing to save yet, so Enter only takes the dialog to the folder.
 const enterVerb = () => {
   if (isTransfer()) return state.transfer.copy ? 'Copy here' : 'Move here';
+  if (isFolderPick()) return 'Select';
   return state.fileName ? 'Save here' : 'Go here';
 };
 
@@ -37,6 +43,9 @@ function transferSummary() {
   const { count, names } = state.transfer;
   return count <= 2 ? names.join(' and ') : `${names.join(', ')} and ${count - 2} more`;
 }
+// Only an Open dialog that takes several files lets them be marked, and only in the files view.
+const canMark = () => state.multiple && !foldersOnly() && !state.folders;
+const folderOf = (path) => path.slice(0, path.lastIndexOf('\\'));
 const rows = () => state.results?.groups.flatMap((group) => group.rows) ?? [];
 const current = () => rows()[state.selected];
 const parent = () => state.parents.at(-1) ?? null;
@@ -55,7 +64,7 @@ function search() {
     seq: state.seq,
     text: query.value,
     filter: state.filter,
-    folders: isSave() || state.folders,
+    folders: foldersOnly() || state.folders,
     everywhere: state.everywhere,
     parent: parent(),
   });
@@ -75,10 +84,12 @@ function startSession(message) {
     results: null,
     selected: 0,
     pendingEnter: null,
+    multiple: message.multiple ?? false,
+    marked: [],
   });
   query.value = '';
   endRename(false);
-  $('context').textContent = isFirstRun() ? 'First run' : isTransfer() ? 'Move or copy' : `${isSave() ? 'Save' : 'Open'} · ${state.app}`;
+  $('context').textContent = isFirstRun() ? 'First run' : isTransfer() ? 'Move or copy' : `${isSave() ? 'Save' : isFolderPick() ? 'Select folder' : 'Open'} · ${state.app}`;
   $('notice').hidden = true;
   renderChrome();
   render();
@@ -89,7 +100,7 @@ function startSession(message) {
 }
 
 function renderChrome() {
-  const foldersView = isSave() || state.folders;
+  const foldersView = foldersOnly() || state.folders;
   $('saving').hidden = !isSave();
   $('search').hidden = isFirstRun();
   $('chips').hidden = isFirstRun() || foldersView;
@@ -143,7 +154,7 @@ function render() {
   const results = state.results;
   const view = isFirstRun() ? 'indexing' : results?.state;
   body.replaceChildren();
-  $('count').textContent = results?.count ?? '';
+  $('count').textContent = canMark() && state.marked.length ? `${state.marked.length} marked` : results?.count ?? '';
 
   if (view === 'indexing') renderIndexing();
   else if (view === 'none') renderNothing();
@@ -162,11 +173,11 @@ function canReachEverywhere() {
 function renderReach(view) {
   $('reach').hidden = !canReachEverywhere();
   // Tab is free in Save and Move, where there is no files and folders switch.
-  $('reachKey').textContent = isSave() ? 'Tab' : 'Ctrl E';
+  $('reachKey').textContent = foldersOnly() ? 'Tab' : 'Ctrl E';
 }
 
 function renderRows(isEmpty) {
-  const compact = isEmpty && !isSave();
+  const compact = isEmpty && !foldersOnly();
   if (compact && !parent()) {
     const invite = rows().length > 0 ? 'Start typing, or take a recent one.' : 'Start typing to find it.';
     body.append(el('div', 'headline invite', invite));
@@ -191,9 +202,11 @@ function rowElement(row, index, compact, showWhen) {
   button.title = row.path;
   button.setAttribute('role', 'option');
   button.setAttribute('aria-selected', String(selected));
-  button.addEventListener('click', () => {
+  if (canMark() && state.marked.includes(row.path)) button.classList.add('marked');
+  button.addEventListener('click', (event) => {
     state.selected = index;
-    pick();
+    if (event.ctrlKey && canMark()) toggleMark(row);
+    else pick();
   });
 
   const name = el('span', 'name');
@@ -216,7 +229,8 @@ function rowElement(row, index, compact, showWhen) {
 /** Only what the footer cannot say: a pinned folder, or how big a file is. */
 function sideElement(row) {
   const side = el('span', 'side');
-  if (row.pinned) side.append(el('span', 'tag', 'Pinned'));
+  if (canMark() && state.marked.includes(row.path)) side.append(el('span', 'tag', 'Marked'));
+  else if (row.pinned) side.append(el('span', 'tag', 'Pinned'));
   else if (!row.isFolder && row.size) side.append(el('span', 'size', row.size));
   return side;
 }
@@ -313,11 +327,12 @@ function renderIndexing() {
 }
 
 function renderSavesAs() {
-  const row = isSave() && state.results?.state !== 'none' ? current() : undefined;
+  const row = foldersOnly() && state.results?.state !== 'none' ? current() : undefined;
   $('savesAs').hidden = !row;
   if (!row) return;
   $('savesAsFolder').textContent = shortTrail(row.trail);
   if (isTransfer()) $('savesAsLabel').textContent = state.transfer.copy ? 'Copies to' : 'Moves to';
+  else if (isFolderPick()) $('savesAsLabel').textContent = 'Selects';
   else $('savesAsLabel').textContent = state.fileName ? 'Saves to' : 'Goes to';
 }
 
@@ -341,10 +356,13 @@ function renderFooter(view) {
   } else if (isTransfer()) {
     const [first, second] = state.transfer.copy ? ['copy', 'move'] : ['move', 'copy'];
     hints = [key('↵', first), key('Ctrl ↵', second), key('⇧ ↵', 'open'), key('Esc', 'dismiss')];
-  } else if (isSave()) {
+  } else if (foldersOnly()) {
     hints = [key('↵', enterVerb().toLowerCase()), key('⇧ ↵', 'open'), key('Ctrl P', current()?.pinned ? 'unpin' : 'pin'), key('Esc', 'dismiss')];
   } else if (state.folders) {
     hints = [key('↵', 'go'), key('⇧ ↵', 'open'), key('Tab', 'files'), key('Esc', 'dismiss')];
+  } else if (state.multiple) {
+    const count = state.marked.length;
+    hints = [key('↵', count ? `pluck ${count}` : 'pluck'), key('Ctrl M', 'mark'), key('Tab', 'folders'), key('Esc', 'dismiss')];
   } else {
     hints = [key('↵', 'pluck'), key('⇧ ↵', 'folder'), key('Tab', 'folders'), key('Esc', 'dismiss')];
   }
@@ -384,7 +402,31 @@ function whenCurrent(action) {
   else action();
 }
 
+/** Marks a file to pick along with others, or unmarks it. The dialog wants them all from one folder. */
+function toggleMark(row) {
+  if (!canMark() || !row || row.isFolder) return;
+  const at = state.marked.indexOf(row.path);
+  if (at >= 0) state.marked.splice(at, 1);
+  else if (state.marked.length && folderOf(state.marked[0]) !== folderOf(row.path)) {
+    showNotice('Marked files have to be in one folder.');
+    return;
+  } else state.marked.push(row.path);
+  $('notice').hidden = true;
+  const top = body.scrollTop;
+  render();
+  body.scrollTop = top;
+}
+
+function showNotice(text) {
+  $('notice').textContent = text;
+  $('notice').hidden = false;
+}
+
 function pick(alternate = false) {
+  if (canMark() && state.marked.length && !alternate) {
+    send({ type: 'pickMany', paths: state.marked });
+    return;
+  }
   whenCurrent(() => {
     const row = current();
     if (!row) return;
@@ -393,7 +435,7 @@ function pick(alternate = false) {
       send({ type: 'pick', path: row.path, copy: state.transfer.copy !== alternate });
       return;
     }
-    const around = alternate && !isSave();
+    const around = alternate && !foldersOnly();
     send({ type: 'pick', path: around ? row.path.slice(0, row.path.lastIndexOf('\\') + 1) : row.path });
   });
 }
@@ -504,12 +546,15 @@ function onKey(event) {
   } else if (key === 'Tab') {
     event.preventDefault();
     if (state.results?.state === 'none' && !state.everywhere) searchEverywhere();
-    else if (isSave()) {
+    else if (foldersOnly()) {
       if (canReachEverywhere()) searchEverywhere();
-    } else if (!isSave()) {
+    } else {
       state.folders = !state.folders;
       refresh();
     }
+  } else if (event.ctrlKey && key.toLowerCase() === 'm') {
+    event.preventDefault();
+    whenCurrent(() => toggleMark(current()));
   } else if (event.ctrlKey && key.toLowerCase() === 'e') {
     event.preventDefault();
     if (canReachEverywhere()) searchEverywhere();
@@ -519,8 +564,8 @@ function onKey(event) {
   } else if (event.ctrlKey && key.toLowerCase() === 'p') {
     event.preventDefault();
     const row = current();
-    if (isSave() && row) send({ type: 'pin', path: row.path });
-  } else if (key === 'ArrowRight' && (isSave() || state.folders) && query.selectionStart === query.value.length) {
+    if (foldersOnly() && row) send({ type: 'pin', path: row.path });
+  } else if (key === 'ArrowRight' && (foldersOnly() || state.folders) && query.selectionStart === query.value.length) {
     if (current()?.isFolder && openFolder(current())) event.preventDefault();
   } else if ((key === 'ArrowLeft' || key === 'Backspace') && query.value === '') {
     if (leaveFolder()) event.preventDefault();
@@ -582,10 +627,7 @@ host?.addEventListener('message', ({ data }) => {
     state.fileName = data.name;
     renderFileName();
     render();
-  } else if (data.type === 'notice') {
-    $('notice').textContent = data.text;
-    $('notice').hidden = false;
-  } else if (data.type === 'refresh') search();
+  } else if (data.type === 'notice') showNotice(data.text); else if (data.type === 'refresh') search();
   else if (data.type === 'focus') {
     query.focus();
     renderCaret();

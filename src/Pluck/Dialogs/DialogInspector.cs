@@ -14,12 +14,17 @@ internal sealed record DialogInfo(
     DialogMode Mode,
     string FileName,
     string FileType,
-    ScreenRect Bounds);
+    ScreenRect Bounds)
+{
+    /// <summary>An Open dialog that takes several files at once.</summary>
+    public bool Multiple { get; init; }
+}
 
 /// <summary>Decides whether a window is a standard Open or Save dialog and reads what Pluck needs from it.</summary>
 internal static class DialogInspector
 {
     private const int OpenFileTypeCombo = 1136;
+    private const long ListSingleSelection = 0x4;
 
     public static void WarmUp()
     {
@@ -52,7 +57,46 @@ internal static class DialogInspector
             mode.Value,
             mode == DialogMode.Save ? Path.GetFileName(Native.Text(controls.NameEdit)) : "",
             controls.FileType == 0 ? "" : Native.Text(controls.FileType),
-            Native.Bounds(hwnd));
+            Native.Bounds(hwnd))
+        {
+            Multiple = mode == DialogMode.Open && AllowsMany(hwnd),
+        };
+    }
+
+    /// <summary>The dialog's own file list says whether it lets several files be chosen.</summary>
+    private static bool AllowsMany(nint hwnd)
+    {
+        foreach (var child in Native.Descendants(hwnd))
+        {
+            var name = Native.ClassName(child);
+            if (name == "SysListView32") return (Native.Style(child) & ListSingleSelection) == 0;
+            if (name != "DirectUIHWND" || Native.ClassName(Native.GetParent(child)) != "SHELLDLL_DefView") continue;
+            try
+            {
+                // The window is usually the list itself. Its items come after it, so the search stops early.
+                var list = AutomationElement.FromHandle(child).FindFirst(TreeScope.Subtree,
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.List));
+                return list?.TryGetCurrentPattern(SelectionPattern.Pattern, out var pattern) == true
+                    && ((SelectionPattern)pattern).Current.CanSelectMultiple;
+            }
+            catch (Exception e) when (e is ElementNotAvailableException or InvalidOperationException or System.Runtime.InteropServices.COMException)
+            {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// A file dialog in an app running as administrator. Windows keeps a normal app out of those,
+    /// but the window and its controls can still be seen, which is enough to say why Pluck stays away.
+    /// </summary>
+    public static string? BlockedApp(nint hwnd)
+    {
+        if (Environment.IsPrivilegedProcess || !Native.IsWindowVisible(hwnd) || Native.ClassName(hwnd) != DialogRules.WindowClass) return null;
+        Native.GetWindowThreadProcessId(hwnd, out var processId);
+        if (!Native.IsElevated(processId) || FindControls(hwnd) is null) return null;
+        return ProcessName(processId);
     }
 
     /// <summary>The name in a Save dialog's filename box, as it stands now.</summary>

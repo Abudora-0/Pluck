@@ -30,6 +30,7 @@ internal sealed class AppController : ApplicationContext
     private readonly HotkeyWindow _hotkey = new();
     private readonly HotkeyWindow _transferKey = new();
     private readonly Dictionary<nint, DialogSession> _sessions = [];
+    private readonly HashSet<string> _toldAboutAdmin = new(StringComparer.OrdinalIgnoreCase);
     private readonly SettingsController _settingsWindow;
     private readonly Tray _tray;
     private readonly bool _firstRun;
@@ -99,6 +100,7 @@ internal sealed class AppController : ApplicationContext
             _panel = new PanelController(_panelWindow, search, _usage, _indexer, _ui) { IsFirstRun = _firstRun };
             _panel.Attach();
             _panel.Picked += Pick;
+            _panel.PickedMany += PickMany;
             _panel.Dismissed += Dismiss;
             _panel.Transferred += Transfer;
             _panel.AddFolderRequested += () => AddFolder(owner: null);
@@ -113,6 +115,7 @@ internal sealed class AppController : ApplicationContext
             _watcher.Closed += OnDialogClosed;
             _watcher.Moved += OnDialogMoved;
             _watcher.ForegroundChanged += OnForeground;
+            _watcher.Blocked += OnBlockedDialog;
             _hotkey.Pressed += OnHotkey;
             _transferKey.Pressed += () => StartTransfer(fromMenu: false);
             if (!RegisterTransferHotkey()) _tray.Toast($"{TransferSpec().Text} is taken by another app. Pick another in Settings to move files with Pluck.");
@@ -157,6 +160,13 @@ internal sealed class AppController : ApplicationContext
         }
         var session = _sessions[info.Handle] = new DialogSession(info);
         if (Native.GetForegroundWindow() == info.Handle) Activate(session, takeFocus: true);
+    }
+
+    /// <summary>Once per app, so its dialogs are not met with silence.</summary>
+    private void OnBlockedDialog(string app)
+    {
+        if (_settings.IsExcluded(app) || !_toldAboutAdmin.Add(app)) return;
+        _tray.Toast($"{app} runs as administrator, so Windows keeps Pluck out of its dialogs. Start Pluck as administrator to use it there.");
     }
 
     private void OnForeground(nint announced)
@@ -323,8 +333,14 @@ internal sealed class AppController : ApplicationContext
     {
         try
         {
-            var action = session.Mode == DialogMode.Save ? PickAction.Save : PickAction.Open;
-            var text = action == PickAction.Save ? SaveTarget(session, path) : path;
+            var action = PanelController.PickActionFor(session.Mode);
+            var text = session.Mode switch
+            {
+                DialogMode.Save => SaveTarget(session, path),
+                // Without a trailing backslash the picker returns the folder instead of moving into it.
+                DialogMode.Folder => Path.TrimEndingDirectorySeparator(path),
+                _ => path,
+            };
 
             // Hidden and marked first, so an overwrite prompt does not end up under the panel.
             session.Dismissed = true;
@@ -345,6 +361,31 @@ internal sealed class AppController : ApplicationContext
         catch (Exception e)
         {
             Log.Write($"Pick failed: {e}");
+            _tray.Toast("Something went wrong filling the dialog. Details are in the log.");
+        }
+    }
+
+    /// <summary>An Open dialog that takes several files accepts them as quoted paths in its name box.</summary>
+    private async void PickMany(DialogSession session, IReadOnlyList<string> paths)
+    {
+        try
+        {
+            var text = string.Join(" ", paths.Select(p => $"\"{p}\""));
+            session.Dismissed = true;
+            _panel!.Hide();
+            var result = await Task.Run(() => DialogFiller.Fill(session.Handle, text));
+            Log.Write($"Fill of {paths.Count} files in {session.Info.ProcessName}: {result}");
+            if (result == FillResult.Failed)
+            {
+                Clipboard.SetText(text);
+                _tray.Toast("Couldn't fill the dialog. The paths are on your clipboard.");
+                return;
+            }
+            foreach (var path in paths) _usage.Record(path, session.Info.ProcessName, PickAction.Open, DateTime.UtcNow);
+        }
+        catch (Exception e)
+        {
+            Log.Write($"Pick of several files failed: {e}");
             _tray.Toast("Something went wrong filling the dialog. Details are in the log.");
         }
     }

@@ -6,3 +6,5 @@ site/downloads/
 .vs/
 .claude/
 *.user
+feature-test-tmp/
+node_modules/

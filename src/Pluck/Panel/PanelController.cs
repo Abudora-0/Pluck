@@ -20,7 +20,16 @@ internal sealed class PanelController(
     private const int FirstRunHeight = 480;
     private const int Gap = 12;
 
+    /// <summary>How long the panel stays loaded while unused. Opening it after that takes a moment longer.</summary>
+    private static readonly TimeSpan IdleAfter =
+        int.TryParse(Environment.GetEnvironmentVariable("PLUCK_IDLE_SECONDS"), out var seconds) && seconds > 0
+            ? TimeSpan.FromSeconds(seconds)
+            : TimeSpan.FromMinutes(2);
+
+    private readonly System.Windows.Forms.Timer _idle = new() { Interval = (int)IdleAfter.TotalMilliseconds };
     private CancellationTokenSource? _running;
+    // Bumped by every hide, so a show that waited for the page to load knows if it is still wanted.
+    private int _shown;
     private JsonElement? _lastQuery;
     private bool _everywhere;
 
@@ -30,6 +39,7 @@ internal sealed class PanelController(
     public bool Owns(nint hwnd) => window.Owns(hwnd);
 
     public event Action<DialogSession, string, bool>? Picked;
+    public event Action<DialogSession, IReadOnlyList<string>>? PickedMany;
     public event Action<DialogSession, string, bool>? Transferred;
     public event Action? Dismissed;
     public event Action? AddFolderRequested;
@@ -38,10 +48,49 @@ internal sealed class PanelController(
     {
         window.Message += OnMessage;
         window.CloseRequested += () => Dismissed?.Invoke();
+        _idle.Tick += (_, _) => Rest();
+        _idle.Start();
     }
 
-    public void Show(DialogSession session, bool activate)
+    /// <summary>Unused for a while, so the browser behind the panel goes until it is next needed.</summary>
+    private void Rest()
     {
+        _idle.Stop();
+        if (Visible || window.IsAsleep) return;
+        _running?.Cancel();
+        window.Sleep();
+        Session = null;
+        _lastQuery = null;
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        Log.Write("Panel unloaded after being idle");
+    }
+
+    /// <summary>Loads the panel again if it was unloaded. False if it was hidden again while loading.</summary>
+    private async Task<bool> Awake()
+    {
+        if (!window.IsAsleep) return true;
+        var shown = _shown;
+        var started = Environment.TickCount64;
+        await window.Wake();
+        Log.Write($"Panel loaded again in {Environment.TickCount64 - started} ms");
+        PostIndex();
+        return shown == _shown;
+    }
+
+    public async void Show(DialogSession session, bool activate)
+    {
+        _idle.Stop();
+        try
+        {
+            // The empty panel shows at once, so the moment it takes to load again is visible rather than dead air.
+            if (window.IsAsleep) window.Reveal(Position(session), Scale(session.Handle), activate: false);
+            if (!await Awake() || !Native.IsWindow(session.Handle)) return;
+        }
+        catch (Exception e)
+        {
+            Log.Write($"Loading the panel again failed: {e}");
+            return;
+        }
         if (!ReferenceEquals(Session, session)) Bind(session);
         else if (session.Mode == DialogMode.Save) PostFileName(session);
         window.Reveal(Position(session), Scale(session.Handle), activate);
@@ -75,6 +124,9 @@ internal sealed class PanelController(
     {
         _running?.Cancel();
         window.Conceal();
+        _shown++;
+        _idle.Stop();
+        _idle.Start();
     }
 
     public void TakeFocus() => window.TakeFocus();
@@ -88,8 +140,9 @@ internal sealed class PanelController(
     }
 
     /// <summary>Shows what is inside a folder the dialog has just moved to.</summary>
-    public void BrowseAfterOpen(DialogSession session, string folder)
+    public async void BrowseAfterOpen(DialogSession session, string folder)
     {
+        if (!await Awake()) return;
         Bind(session, folder);
         Show(session, activate: true);
     }
@@ -115,13 +168,14 @@ internal sealed class PanelController(
         window.Post(new
         {
             type = "session",
-            mode = session.Mode == DialogMode.Save ? "save" : "open",
+            mode = session.Mode.ToString().ToLowerInvariant(),
             app = info.ProcessName,
             fileName = session.RenamedTo ?? info.FileName,
             typeExtension = DialogRules.TypeExtension(info.FileType),
             filter = filter.ToString().ToLowerInvariant(),
             parent,
             transfer = session.Transfer is { } transfer ? Describe(transfer) : null,
+            multiple = info.Multiple,
         });
     }
 
@@ -171,6 +225,9 @@ internal sealed class PanelController(
             case "pick" when Session is { } session:
                 Pick(session, message.GetProperty("path").GetString()!);
                 break;
+            case "pickMany" when Session is { Info.Multiple: true } session:
+                PickMany(session, [.. message.GetProperty("paths").EnumerateArray().Select(p => p.GetString()!)]);
+                break;
             case "dismiss":
                 Dismissed?.Invoke();
                 break;
@@ -197,6 +254,16 @@ internal sealed class PanelController(
             return;
         }
         Picked?.Invoke(session, path, isFolder);
+    }
+
+    private void PickMany(DialogSession session, List<string> paths)
+    {
+        if (paths.Count == 0 || !paths.All(File.Exists))
+        {
+            window.Post(new { type = "refresh" });
+            return;
+        }
+        PickedMany?.Invoke(session, paths);
     }
 
     private void PickDestination(DialogSession session, TransferSource transfer, string folder, bool copy)
@@ -230,7 +297,7 @@ internal sealed class PanelController(
             var request = new SearchRequest(text, session.Info.ProcessName)
             {
                 Folders = message.GetProperty("folders").GetBoolean(),
-                Action = session.Mode == DialogMode.Save ? PickAction.Save : PickAction.Open,
+                Action = PickActionFor(session.Mode),
                 Filter = Enum.Parse<FileFilter>(message.GetProperty("filter").GetString()!, ignoreCase: true),
                 Parent = message.GetProperty("parent").GetString(),
             };
@@ -262,6 +329,9 @@ internal sealed class PanelController(
             Log.Write($"Search failed: {e}");
         }
     }
+
+    /// <summary>Folder pickers choose a destination, so they share the Save history of folders.</summary>
+    public static PickAction PickActionFor(DialogMode mode) => mode == DialogMode.Open ? PickAction.Open : PickAction.Save;
 
     private void PostResults(int seq, SearchRequest request, SearchResponse response, bool searching)
     {
