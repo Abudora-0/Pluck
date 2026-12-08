@@ -21,7 +21,7 @@ const list = (folder) => (fs.existsSync(folder) ? fs.readdirSync(folder).sort() 
 fs.rmSync(run, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 for (const dir of [data, shots, path.join(dest, 'Archive', '2026', 'Invoices'), path.join(dest, 'Archive', 'Misc'), path.join(dest, 'Other')]) fs.mkdirSync(dir, { recursive: true });
 fill(source);
-fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ Folders: [dest], Hotkey: 'Ctrl+Space', TransferHotkey: 'Ctrl+Alt+Space', ExcludedApps: [] }));
+fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ Folders: [dest], Hotkey: 'Ctrl+Space', TransferHotkey: 'Ctrl+Alt+Shift+Space', ExcludedApps: [] }));
 const log = () => { try { return fs.readFileSync(path.join(data, 'pluck.log'), 'utf8'); } catch { return ''; } };
 const env = { ...process.env, PLUCK_DATA: data, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` };
 const menuKey = 'HKCU\\Software\\Classes\\AllFilesystemObjects\\shell\\Pluck';
@@ -59,8 +59,11 @@ const menuKey = 'HKCU\\Software\\Classes\\AllFilesystemObjects\\shell\\Pluck';
     if (!answer.sent) throw new Error(`keys not sent, front is ${JSON.stringify(answer.front)}`);
     await sleep(600);
   };
-  const selectAll = (window) => keys(window, [0x11, 0x41]);
-  const summon = (window) => keys(window, [0x11, 0x12, 0x20]);
+  // Explorer's own automation object sets the selection and the clipboard, since keys may not reach its file list.
+  const select = async (window, all) => { await win('select', { hwnd: window.hwnd, all }); await sleep(300); };
+  const selectAll = (window) => select(window, true);
+  const clip = async (window, cut) => { await win('clip', { hwnd: window.hwnd, cut }); await sleep(300); };
+  const summon = (window) => keys(window, [0x11, 0x12, 0x10, 0x20]);
 
   async function scenario(name, body) {
     if (only && !name.includes(only)) return;
@@ -77,6 +80,7 @@ const menuKey = 'HKCU\\Software\\Classes\\AllFilesystemObjects\\shell\\Pluck';
     const window = await explorer(source);
 
     await scenario('nothing selected', async () => {
+      await select(window, false);
       await summon(window);
       await sleep(1200);
       check('no panel without a selection', !(await panelWindow()), JSON.stringify(await panelWindow()));
@@ -89,7 +93,7 @@ const menuKey = 'HKCU\\Software\\Classes\\AllFilesystemObjects\\shell\\Pluck';
       const text = await panel.text();
       await panel.shot(path.join(shots, 'move.png'));
       check('it names what is moving and from where', /MOVING FROM SOURCE/i.test(text) && text.includes('and 2 more'), text);
-      check('it says Move or copy', /MOVE OR COPY/i.test(text) && text.includes('Move here'), text);
+      check('it says Move or copy', /MOVE OR COPY/i.test(text) && text.includes('↵ move'), text);
       await panel.type('invoic');
       await panel.shot(path.join(shots, 'move-search.png'));
       check('folders are found', (await panel.text()).includes('Invoices'), await panel.text());
@@ -98,7 +102,7 @@ const menuKey = 'HKCU\\Software\\Classes\\AllFilesystemObjects\\shell\\Pluck';
       check('everything moved', list(source).length === 0 && list(path.join(dest, 'Archive', '2026', 'Invoices')).join() === 'Sub,a.txt,b.txt,c d.txt'.split(',').sort().join(), `${list(source)} | ${list(path.join(dest, 'Archive', '2026', 'Invoices'))}`);
       check('the folder came with its contents', fs.existsSync(path.join(dest, 'Archive', '2026', 'Invoices', 'Sub', 'inner.txt')));
       check('the panel is gone', await panelHidden());
-      check('the log says so', /Move of 4 to .*Invoices: Done/.test(log()), log());
+      check('the log says so', await until('move logged', () => /Move of 4 to .*Invoices: Done/.test(log()), 10000).then(() => true, () => false), log());
     });
 
     await scenario('undo', async () => {
@@ -118,7 +122,7 @@ const menuKey = 'HKCU\\Software\\Classes\\AllFilesystemObjects\\shell\\Pluck';
       await panel.key('Enter', 2);
       await until('files to arrive', () => list(path.join(dest, 'Archive', 'Misc')).length === 4, 15000);
       check('Ctrl+Enter copies and leaves the originals', list(source).length === 4 && list(path.join(dest, 'Archive', 'Misc')).length === 4, `${list(source)}`);
-      check('and the log says copy', /Copy of 4 to .*Misc: Done/.test(log()));
+      check('and the log says copy', await until('copy logged', () => /Copy of 4 to .*Misc: Done/.test(log()), 10000).then(() => true, () => false));
     });
 
     await scenario('same folder and itself', async () => {
@@ -139,11 +143,11 @@ const menuKey = 'HKCU\\Software\\Classes\\AllFilesystemObjects\\shell\\Pluck';
       fill(source);
       await sleep(1500);
       await selectAll(window);
-      await keys(window, [0x11, 0x43]);
+      await clip(window, false);
       await summon(window);
       await panelShown();
       const text = await panel.text();
-      check('a copied selection defaults to copy', /COPYING FROM SOURCE/i.test(text) && text.includes('Copy here'), text);
+      check('a copied selection defaults to copy', /COPYING FROM SOURCE/i.test(text) && text.includes('↵ copy'), text);
       await panel.shot(path.join(shots, 'copy.png'));
       await panel.key('Escape');
       check('Esc hides the panel', await panelHidden());
@@ -156,11 +160,11 @@ const menuKey = 'HKCU\\Software\\Classes\\AllFilesystemObjects\\shell\\Pluck';
       fill(source);
       await sleep(1500);
       await selectAll(window);
-      await keys(window, [0x11, 0x58]);
+      await clip(window, true);
       await summon(window);
       await panelShown();
       const text = await panel.text();
-      check('a cut selection stays a move', /MOVING FROM SOURCE/i.test(text) && text.includes('Move here'), text);
+      check('a cut selection stays a move', /MOVING FROM SOURCE/i.test(text) && text.includes('↵ move'), text);
       await panel.type('other');
       await panel.key('Enter');
       await until('files to arrive', () => list(path.join(dest, 'Other')).length === 4, 15000);

@@ -8,7 +8,7 @@ const os = require('os');
 /** A folder for one suite's demo files and data, outside the repo. */
 const work = (name) => path.join(os.tmpdir(), 'pluck-gui', name);
 
-const exe = path.resolve(__dirname, '../../src/Pluck/bin/Debug/net10.0-windows/Pluck.exe');
+const exe = process.env.PLUCK_EXE || path.resolve(__dirname, '../../src/Pluck/bin/Debug/net10.0-windows/Pluck.exe');
 // Shows a modern Select Folder picker, which Windows PowerShell cannot.
 const folderPicker = path.resolve(__dirname, '../Pluck.DialogTests/bin/Release/net10.0-windows/Pluck.DialogTests.exe');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

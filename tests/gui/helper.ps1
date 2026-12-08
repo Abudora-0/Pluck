@@ -1,5 +1,5 @@
 # A long running helper for the feature tests: one command per input line, one JSON answer per command.
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms
 Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;
@@ -77,6 +77,33 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
           foreach ($k in $back) { [W]::keybd_event($k, 0, 2, [IntPtr]::Zero) }
           $answer = @{ sent = $true }
         }
+      }
+      'select' {
+        # Sets an Explorer window's selection through its own automation object, as keys may not reach the file list.
+        $view = @((New-Object -ComObject Shell.Application).Windows()) | Where-Object { $_.HWND -eq $q.hwnd } | Select-Object -First 1
+        # A window still loading picks its own first item, so this repeats until the selection holds.
+        for ($try = 0; $try -lt 8; $try++) {
+          $items = @($view.Document.Folder.Items())
+          $want = if ($q.all) { $items.Count } else { 0 }
+          $view.Document.SelectItem($items[0], 4) | Out-Null
+          $view.Document.SelectItem($items[0], 0) | Out-Null
+          if ($q.all) { foreach ($item in $items) { $view.Document.SelectItem($item, 1) | Out-Null } }
+          Start-Sleep -Milliseconds 500
+          if ($items.Count -gt 0 -and $view.Document.SelectedItems().Count -eq $want) { break }
+        }
+        $answer = @{ selected = $view.Document.SelectedItems().Count; items = $items.Count }
+      }
+      'clip' {
+        # Puts a window's selection on the clipboard the way Explorer's Copy or Cut does.
+        $view = @((New-Object -ComObject Shell.Application).Windows()) | Where-Object { $_.HWND -eq $q.hwnd } | Select-Object -First 1
+        $files = New-Object System.Collections.Specialized.StringCollection
+        foreach ($item in @($view.Document.SelectedItems())) { [void]$files.Add($item.Path) }
+        $data = New-Object System.Windows.Forms.DataObject
+        $data.SetFileDropList($files)
+        $effect = if ($q.cut) { 2 } else { 5 }
+        $data.SetData('Preferred DropEffect', (New-Object IO.MemoryStream (, [BitConverter]::GetBytes([int]$effect))))
+        [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
+        $answer = @{ files = $files.Count }
       }
       'pickFolder' {
         # Fills the modern folder picker: its "Folder:" edit is control 1152, its confirm button is 1.
