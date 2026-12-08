@@ -119,9 +119,10 @@ Searching every local drive finds files within about half a second and finishes 
 
 ## Tested
 
-Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Moving and copying from File Explorer (move, copy, cut, undo, right-click launch). Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. Still unchecked:
+Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Moving and copying from File Explorer (move, copy, cut, undo, right-click launch). Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. In 0.4.0: VLC (Open with several files, and its Select Folder picker), LocalSend (a Flutter app), Brave's Save dialog, the Ctrl+Alt+O launcher and the panel reloading after it was unloaded for being idle. Still unchecked:
 
 - Chrome, Discord, Slack and Photoshop
+- the notice for apps that run as administrator
 - the clipboard fallback, used when typing fails too
 - other display scales and multiple monitors
 
