@@ -4,6 +4,7 @@ using Microsoft.Web.WebView2.Core;
 using Pluck.Core.Dialogs;
 using Pluck.Core.Settings;
 using Pluck.Shell;
+using Pluck.Updates;
 
 namespace Pluck.Settings;
 
@@ -77,6 +78,8 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
             theme = Theme.Current.Id,
             excluded = settings.ExcludedApps,
             startWithWindows = settings.StartWithWindows,
+            autoUpdate = settings.AutoUpdate,
+            installed = AutoUpdater.IsInstalledCopy,
         });
     }
 
@@ -148,6 +151,10 @@ internal sealed class SettingsController(AppSettings settings, Func<CoreWebView2
                 break;
             case "browseApp":
                 _window?.BeginInvoke(Browse);
+                break;
+            case "autoUpdate":
+                settings.AutoUpdate = message.GetProperty("on").GetBoolean();
+                Apply(null);
                 break;
             case "startWithWindows":
                 settings.StartWithWindows = message.GetProperty("on").GetBoolean();

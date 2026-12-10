@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffffff?style=flat-square&labelColor=000000" alt="Website"></a>
-  <img src="https://img.shields.io/badge/version-0.5.0-333333?style=flat-square&labelColor=000000" alt="Version 0.5.0">
+  <img src="https://img.shields.io/badge/version-0.6.0-333333?style=flat-square&labelColor=000000" alt="Version 0.6.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-333333?style=flat-square&labelColor=000000" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-10-333333?style=flat-square&labelColor=000000" alt=".NET 10">
   <img src="https://img.shields.io/badge/telemetry-none-333333?style=flat-square&labelColor=000000" alt="No telemetry">
@@ -19,7 +19,7 @@
 
 Pluck is a small Windows tray app that saves you the folder hunt when another app asks for a file. It puts a search panel next to any Open, Save or Select Folder dialog. Type part of a name, press Enter, and Pluck writes the path into the dialog's file name box and confirms it.
 
-Your files stay on your PC. Pluck makes no network calls and has no telemetry.
+Your files stay on your PC and there is no telemetry. The one thing Pluck does online is ask GitHub for a new version, which you can [turn off](#updates).
 
 ![The Pluck panel beside an Open dialog, from the demo on the website](assets/demo.png)
 
@@ -27,9 +27,9 @@ Your files stay on your PC. Pluck makes no network calls and has no telemetry.
 
 | Build | Size | Needs |
 | --- | --- | --- |
-| [Installer](https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-Setup-0.5.0-win-x64.exe) | 68 MB | Nothing extra. Start here. |
-| [Standalone zip](https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-0.5.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
-| [Small zip](https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-0.5.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
+| [Installer](https://github.com/Abudora-0/Pluck/releases/download/v0.6.0/Pluck-Setup-0.6.0-win-x64.exe) | 68 MB | Nothing extra. Start here. |
+| [Standalone zip](https://github.com/Abudora-0/Pluck/releases/download/v0.6.0/Pluck-0.6.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
+| [Small zip](https://github.com/Abudora-0/Pluck/releases/download/v0.6.0/Pluck-0.6.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
 
 The installer puts Pluck in `%LOCALAPPDATA%\Programs\Pluck` for you only, so Windows does not ask for administrator rights. It adds a Start menu shortcut and an entry in Installed apps, and running it again updates Pluck and keeps your settings. To remove Pluck, use Installed apps, or run `Pluck.exe --uninstall` from the install folder. For a zip, unzip it anywhere and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed yet, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
 
@@ -37,9 +37,15 @@ For scripts and package managers, `Pluck-Setup-<version>-win-x64.exe --silent` i
 
 These come straight from the [GitHub releases](https://github.com/Abudora-0/Pluck/releases), with SHA-256 checksums on the website and in the release notes.
 
+## Updates
+
+An installed Pluck keeps itself up to date. A minute after it starts, and once a day after that, it asks GitHub for the latest release. When there is a newer one it downloads the installer, waits until no file dialog or Pluck window is open, installs it and starts again. Your settings and history stay.
+
+Pluck only installs a file signed with its author's update key, so a download that was swapped or damaged is thrown away. Turn automatic updates off in Settings and Pluck stays offline until you choose Check for updates in the tray menu. A copy run from a zip never replaces itself; it tells you when a new version is out.
+
 ## Using it
 
-Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downloads. Right click the tray icon for Settings, Rescan folders, Open log, Check for updates and Quit. Check for updates opens the download page, since Pluck itself never goes online. Starting Pluck a second time opens Settings.
+Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downloads. Right click the tray icon for Settings, Rescan folders, Open log, Check for updates and Quit. Check for updates looks for a new version straight away. Starting Pluck a second time opens Settings.
 
 | Key | What it does |
 | --- | --- |
@@ -127,7 +133,7 @@ Searching every local drive finds files within about half a second and finishes 
 
 ## Tested
 
-Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Moving and copying from File Explorer (move, copy, cut, undo, right-click launch). Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. In 0.4.0: VLC (Open with several files, and its Select Folder picker), LocalSend (a Flutter app), Brave's Save dialog, the Ctrl+Alt+O launcher and the panel reloading after it was unloaded for being idle. In 0.5.0: image thumbnails, the Today and This week filters, copying a path and dragging a picture from the panel into VLC. Still unchecked:
+Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Moving and copying from File Explorer (move, copy, cut, undo, right-click launch). Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. In 0.4.0: VLC (Open with several files, and its Select Folder picker), LocalSend (a Flutter app), Brave's Save dialog, the Ctrl+Alt+O launcher and the panel reloading after it was unloaded for being idle. In 0.5.0: image thumbnails, the Today and This week filters, copying a path and dragging a picture from the panel into VLC. In 0.6.0: an installed copy updating itself from a test feed, waiting while a dialog was open, and refusing a swapped download. Still unchecked:
 
 - Chrome, Discord, Slack and Photoshop
 - the notice for apps that run as administrator
@@ -157,6 +163,8 @@ The release script builds all three downloads for the version in `Directory.Buil
 ```powershell
 .\scriptselease.ps1
 ```
+
+The script also signs the installer with the update key, and the `.sig` file it writes has to be attached to the GitHub release next to the installer, or installed copies will not take the release. The key lives in `%USERPROFILE%\.pluck\update-key.pem`, outside the repository. Back it up: without it, no new release can reach the copies already installed. A fork makes its own with `dotnet run scripts/sign-update.cs -- --new-key` and puts the public half in `src/Pluck/Updates/Updater.cs`.
 
 The installer is the standalone build with the app's pages packed inside it. Its name, `Pluck-Setup-<version>-win-x64.exe`, or the `--install` switch is what makes it run as Setup, and it installs per user with no administrator rights.
 
@@ -193,7 +201,7 @@ Vercel deploys `site` on every push to `main`. The page links straight to the fi
 
 ## Privacy
 
-Pluck never connects to the internet. It sends no telemetry, has no accounts and checks for no updates on its own. Your index, history and settings stay in `%LOCALAPPDATA%\Pluck` and leave your PC only if you copy them yourself. The website has no analytics or cookies.
+Pluck sends no telemetry and has no accounts. It goes online only to look for updates: it asks GitHub for the latest release and downloads it from there. As with any web request, GitHub sees your IP address, and the request says which Pluck version is asking. Nothing about your files is sent, and turning automatic updates off stops the daily check. Your index, history and settings stay in `%LOCALAPPDATA%\Pluck` and leave your PC only if you copy them yourself. The website has no analytics or cookies.
 
 ## License
 

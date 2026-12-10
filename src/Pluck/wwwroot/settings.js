@@ -160,6 +160,9 @@ $('browseApp').addEventListener('click', () => {
 $('startup').addEventListener('click', () => {
   send({ type: 'startWithWindows', on: $('startup').getAttribute('aria-checked') !== 'true' });
 });
+$('autoUpdate').addEventListener('click', () => {
+  send({ type: 'autoUpdate', on: $('autoUpdate').getAttribute('aria-checked') !== 'true' });
+});
 $('close').addEventListener('click', () => send({ type: 'close' }));
 for (const button of $('themes').children) {
   button.addEventListener('click', () => send({ type: 'theme', id: button.dataset.themeId }));
@@ -175,6 +178,10 @@ host?.addEventListener('message', ({ data }) => {
     renderHotkeys();
     $('startup').setAttribute('aria-checked', String(data.startWithWindows));
     $('explorerMenu').setAttribute('aria-checked', String(data.explorerMenu));
+    $('autoUpdate').setAttribute('aria-checked', String(data.autoUpdate));
+    $('updateNote').textContent = data.installed
+      ? 'Asks GitHub once a day, and installs a new version when no file dialog is open.'
+      : 'Asks GitHub once a day, and tells you when a new version is out.';
     for (const button of $('themes').children) button.setAttribute('aria-checked', String(button.dataset.themeId === data.theme));
     for (const [name, ids] of Object.entries(hotkeyBoxes)) {
       const problem = data[`${name}Problem`];

@@ -15,6 +15,8 @@ const startLink = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start 
 // The desktop may live in OneDrive, so ask Windows where it is.
 const desktop = spawnSync('powershell.exe', ['-NoProfile', '-Command', "[Environment]::GetFolderPath('DesktopDirectory')"], { encoding: 'utf8' }).stdout.trim();
 const desktopLink = path.join(desktop, 'Pluck.lnk');
+// Setup overwrites or removes these, so a copy of each is kept and put back.
+const links = [startLink, desktopLink].map((link) => ({ link, saved: fs.existsSync(link) ? fs.readFileSync(link) : null }));
 const reg = (...args) => spawnSync('reg', args, { encoding: 'utf8' });
 const exists = (key, name) => (name ? reg('query', key, '/v', name) : reg('query', key)).status === 0;
 const log = () => { try { return fs.readFileSync(path.join(data, 'pluck.log'), 'utf8'); } catch { return ''; } };
@@ -29,8 +31,6 @@ const before = {
   run: reg('query', runKey, '/v', 'Pluck').stdout,
   menu: exists(menuKey),
   uninstall: exists(uninstallKey),
-  start: fs.existsSync(startLink),
-  desktop: fs.existsSync(desktopLink),
 };
 const runValue = /REG_SZ\s+(.*)/.exec(before.run)?.[1]?.trim();
 
@@ -151,8 +151,10 @@ const flag = (ui, name) => ui.evaluate(`document.querySelector('[data-flag="${na
     if (runValue) reg('add', runKey, '/v', 'Pluck', '/t', 'REG_SZ', '/d', runValue, '/f');
     if (!before.menu) reg('delete', menuKey, '/f');
     if (!before.uninstall) reg('delete', uninstallKey, '/f');
-    if (!before.start) fs.rmSync(startLink, { force: true });
-    if (!before.desktop) fs.rmSync(desktopLink, { force: true });
+    for (const { link, saved } of links) {
+      if (saved) fs.writeFileSync(link, saved);
+      else fs.rmSync(link, { force: true });
+    }
     console.log(`${checks.filter(Boolean).length}/${checks.length} checks passed`);
     process.exit(checks.every(Boolean) ? 0 : 1);
   }

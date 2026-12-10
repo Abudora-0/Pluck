@@ -12,6 +12,13 @@ public sealed class AppSettings
     public string Theme { get; set; } = "mono";
     public List<string> ExcludedApps { get; set; } = [];
     public bool StartWithWindows { get; set; }
+    public bool AutoUpdate { get; set; } = true;
+
+    // What the updater remembers: the version that last ran, the one it last tried to install, and the one
+    // it last mentioned.
+    public string LastVersion { get; set; } = "";
+    public string UpdateTried { get; set; } = "";
+    public string UpdateSeen { get; set; } = "";
 
     public bool IsExcluded(string processName) =>
         ExcludedApps.Contains(processName, StringComparer.OrdinalIgnoreCase);

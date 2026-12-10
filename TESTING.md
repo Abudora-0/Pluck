@@ -20,7 +20,7 @@ In each app, open the file dialog and save dialog. The panel should appear besid
 
 ## Windows
 
-- [ ] Right-click the tray icon: Settings, Rescan folders, Open log, Check for updates and Quit Pluck should be listed in the app's colours.
+- [ ] Right-click the tray icon: Settings, Rescan folders, Open log, Check for updates and Quit Pluck should be listed in the app's colours. Check for updates should say you have the newest Pluck.
 - [ ] Apps running as administrator: run this in PowerShell and approve the prompt. Pluck should say it can't help in that app.
 
   ```powershell

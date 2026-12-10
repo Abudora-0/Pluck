@@ -11,7 +11,7 @@ internal static class Program
         {
             // Setup runs next to a Pluck that is already running, so it takes no part in the single-instance rules below.
             var directory = args.SkipWhile(a => a != "--dir").Skip(1).FirstOrDefault();
-            if (args.Contains("--silent")) return SilentSetup.Run(setup, directory);
+            if (args.Contains("--silent")) return SilentSetup.Run(setup, directory, restart: args.Contains("--restart"));
             ApplicationConfiguration.Initialize();
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             Application.Run(new SetupController(setup, directory));

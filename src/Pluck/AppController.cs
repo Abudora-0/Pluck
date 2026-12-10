@@ -11,6 +11,7 @@ using Pluck.Interop;
 using Pluck.Panel;
 using Pluck.Settings;
 using Pluck.Shell;
+using Pluck.Updates;
 
 namespace Pluck;
 
@@ -41,6 +42,7 @@ internal sealed class AppController : ApplicationContext
     private PanelController? _panel;
     private DialogSession? _active;
     private DialogSession? _detached;
+    private AutoUpdater? _updates;
     private nint _lastExplorer;
     private long _lastExplorerAt;
     private bool _askingForFolder;
@@ -73,7 +75,8 @@ internal sealed class AppController : ApplicationContext
         _settingsWindow.LaunchHotkeyChanged += () => RegisterLaunchHotkey();
         _settingsWindow.Changed += () => _settingsStore.Save(_settings);
 
-        _tray = new Tray(OpenSettings, () => _indexer.SetRoots(_settings.Folders), OpenLog, CheckForUpdates, ExitThread);
+        _tray = new Tray(OpenSettings, () => _indexer.SetRoots(_settings.Folders), OpenLog,
+            () => _ = _updates?.CheckNow(), ExitThread);
         Start();
     }
 
@@ -127,6 +130,7 @@ internal sealed class AppController : ApplicationContext
             if (!RegisterLaunchHotkey()) Log.Write("The open anything hotkey is taken, settings will say so");
             if (_settings.ExplorerMenu) ExplorerMenu.Set(true);
             _watcher.Start();
+            _updates = new AutoUpdater(_settings, () => _settingsStore.Save(_settings), NothingOnScreen, _tray.Toast, ExitThread);
 
             if (_firstRun && _active is null) _panel.ShowFirstRun();
             Log.Write($"Pluck started, indexing {_settings.Folders.Count} folders");
@@ -143,6 +147,10 @@ internal sealed class AppController : ApplicationContext
             ExitThread();
         }
     }
+
+    /// <summary>An update restarts Pluck, so it waits until nobody is using it.</summary>
+    private bool NothingOnScreen() =>
+        _sessions.Count == 0 && _detached is null && _panel is { Visible: false } && !_askingForFolder && !_settingsWindow.IsOpen;
 
     private void OnIndexStatus()
     {
@@ -551,9 +559,6 @@ internal sealed class AppController : ApplicationContext
         if (_environment is not null) _settingsWindow.Open();
     }
 
-    private static void CheckForUpdates() =>
-        Process.Start(new ProcessStartInfo($"{Setup.Installer.Site}/#download") { UseShellExecute = true })?.Dispose();
-
     private static void OpenLog()
     {
         if (File.Exists(AppPaths.Log)) Process.Start(new ProcessStartInfo(AppPaths.Log) { UseShellExecute = true });
@@ -561,6 +566,7 @@ internal sealed class AppController : ApplicationContext
 
     protected override void ExitThreadCore()
     {
+        _updates?.Dispose();
         _watcher.Dispose();
         _hotkey.Dispose();
         _transferKey.Dispose();

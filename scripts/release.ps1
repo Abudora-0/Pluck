@@ -1,6 +1,9 @@
 <#
 Builds the three downloads for the version in Directory.Build.props into dist\ and prints their size and SHA-256.
 
+Installed copies update themselves only from an installer signed with the update key (see scripts\sign-update.cs).
+Attach the .sig file to the GitHub release next to the installer.
+
 Signing: set PLUCK_SIGN_THUMBPRINT to the SHA-1 thumbprint of a code signing certificate in your certificate
 store (certificates on a hardware token or in a cloud HSM show up there too) and every exe is signed and
 timestamped. PLUCK_SIGN_TIMESTAMP picks another timestamp server. Without a thumbprint the files stay unsigned.
@@ -50,6 +53,8 @@ Publish "$dist\setup-build" (@('--self-contained', 'true') + $single + '-p:Enabl
 Sign "$dist\setup-build\Pluck.exe"
 $setup = "$dist\Pluck-Setup-$version-win-x64.exe"
 Copy-Item "$dist\setup-build\Pluck.exe" $setup -Force
+dotnet run "$root\scripts\sign-update.cs" -- $setup
+if ($LASTEXITCODE) { throw 'The installer could not be signed for updates' }
 
 Compress-Archive -Path $small -DestinationPath "$small.zip" -Force
 Compress-Archive -Path $standalone -DestinationPath "$standalone.zip" -Force
@@ -64,7 +69,7 @@ Get-Item $setup, "$standalone.zip", "$small.zip" | ForEach-Object {
 } | Format-Table -AutoSize
 
 # The winget manifest for this version, ready to send to microsoft/winget-pkgs. It points at the GitHub
-# release, whose files stay put, where the site keeps only the newest.
+# release, as the site's download links do.
 $manifests = "$root\packaging\winget\manifests\a\Abudora\Pluck\$version"
 New-Item -ItemType Directory -Force $manifests | Out-Null
 $schema = '1.28.0'
