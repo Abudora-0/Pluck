@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/downloads/Pluck-Setup-:version([0-9.]+)-win-x64.exe",
+      "destination": "https://github.com/Abudora-0/Pluck/releases/download/v:version/Pluck-Setup-:version-win-x64.exe",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/Pluck-:version([0-9.]+)-win-x64-standalone.zip",
+      "destination": "https://github.com/Abudora-0/Pluck/releases/download/v:version/Pluck-:version-win-x64-standalone.zip",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/Pluck-:version([0-9.]+)-win-x64.zip",
+      "destination": "https://github.com/Abudora-0/Pluck/releases/download/v:version/Pluck-:version-win-x64.zip",
+      "permanent": false
+    }
+  ]
+}

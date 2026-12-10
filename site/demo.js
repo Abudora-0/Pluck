@@ -211,7 +211,7 @@ function reset() {
   desk.classList.remove('confirmed');
   $('winOk').classList.remove('pressed');
   $('winInput').textContent = mode === 'save' ? saveName : '';
-  $('status').textContent = '';
+  $('status').textContent = 'Type in the panel, then press Enter.';
   $('again').hidden = true;
   query.value = '';
   search();

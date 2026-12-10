@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pluck: file search beside every Windows Open and Save dialog</title>
   <meta name="description" content="Pluck is a Windows tray app that puts fast file search beside any Open or Save dialog. Type a few letters, press Enter, and the file is in. Everything stays on your PC.">
-  <meta name="theme-color" content="#3a2bd6">
+  <meta name="theme-color" content="#000000">
   <meta property="og:title" content="Pluck">
   <meta property="og:description" content="Fast file search beside every Windows Open and Save dialog.">
   <meta property="og:type" content="website">
@@ -13,46 +13,52 @@
   <meta property="og:image" content="https://pluck-ochre.vercel.app/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="top wrap">
     <a class="brand" href="#">
       <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="4" y="9" width="28" height="8" rx="4" fill="#a9ace0"/>
-        <rect x="14" y="20" width="30" height="8" rx="4" fill="#ffd84a"/>
-        <rect x="4" y="31" width="22" height="8" rx="4" fill="#a9ace0"/>
+        <rect x="4" y="9" width="28" height="8" rx="4" fill="#6a6a6a"/>
+        <rect x="14" y="20" width="30" height="8" rx="4" fill="#fff"/>
+        <rect x="4" y="31" width="22" height="8" rx="4" fill="#6a6a6a"/>
       </svg>
       <span>Pluck</span>
     </a>
     <nav>
+      <a href="#features">Features</a>
       <a href="#keys">Keys</a>
       <a href="#privacy">Privacy</a>
+      <a href="https://github.com/Abudora-0/Pluck">GitHub</a>
       <a class="button small" href="#download">Download</a>
     </nav>
   </header>
 
   <main>
-    <section class="hero wrap">
-      <h1>
-        <span>The file is</span>
-        <span class="pulled">three letters</span>
-        <span>away.</span>
-      </h1>
-      <div class="pitch">
-        <p>Pluck sits beside any Windows Open or Save dialog. Type a bit of the name, press Enter, and the dialog is filled and confirmed for you.</p>
-        <div class="cta">
-          <a class="button" href="downloads/Pluck-Setup-0.5.0-win-x64.exe" download>Download for Windows</a>
-          <a class="quiet" href="#download">Portable zips and checksums</a>
+    <section class="hero" id="hero">
+      <div class="hero-head wrap">
+        <h1>Somewhere in here is your file.</h1>
+        <div class="pitch">
+          <p>Pluck puts search beside every Windows Open and Save dialog. Type a few letters, press Enter, and the file is in.</p>
+          <a class="button" href="https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-Setup-0.5.0-win-x64.exe">Download for Windows</a>
+          <p class="fine">Version 0.5.0. Free and open source.</p>
         </div>
-        <p class="fine">Version 0.5.0 for Windows 10 and 11, 64-bit. Free.</p>
       </div>
+
+      <div class="finder wrap">
+        <input id="seek" type="text" autocomplete="off" spellcheck="false" placeholder="Type a few letters" aria-label="Search the wall of files" aria-describedby="tally">
+        <p id="tally" aria-live="polite"></p>
+        <button type="button" id="restore" hidden>Put it back</button>
+      </div>
+
+      <div class="wall" id="wall" aria-hidden="true"></div>
+      <div class="plucked" id="plucked" aria-hidden="true"></div>
     </section>
 
-    <section class="stage wrap" aria-label="Interactive demo">
+    <section class="stage wrap" aria-labelledby="stageTitle">
       <div class="stage-bar">
-        <p>Try it here. Type in the panel, then press Enter.</p>
+        <h2 id="stageTitle">Then it fills the dialog for you.</h2>
         <div class="modes" role="group" aria-label="Dialog type">
           <button type="button" data-mode="open" aria-pressed="true">Open a file</button>
           <button type="button" data-mode="save" aria-pressed="false">Save a file</button>
@@ -98,9 +104,9 @@
           <div class="panel-bar">
             <div class="panel-brand">
               <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
-                <rect x="6" y="9" width="28" height="8" rx="4" fill="#55579a"/>
-                <rect x="14" y="20" width="30" height="8" rx="4" fill="#ffd84a"/>
-                <rect x="6" y="31" width="22" height="8" rx="4" fill="#55579a"/>
+                <rect x="6" y="9" width="28" height="8" rx="4" fill="#6a6a6a"/>
+                <rect x="14" y="20" width="30" height="8" rx="4" fill="#fff"/>
+                <rect x="6" y="31" width="22" height="8" rx="4" fill="#6a6a6a"/>
               </svg>
               Pluck
             </div>
@@ -121,108 +127,148 @@
         <div class="flyer" id="flyer" aria-hidden="true"></div>
       </div>
       <div class="after">
-        <p id="status" aria-live="polite"></p>
+        <p id="status" aria-live="polite">Type in the panel, then press Enter.</p>
         <button type="button" id="again" hidden>Open another dialog</button>
       </div>
     </section>
 
-    <section class="modes-copy wrap">
-      <div>
-        <h2>Opening something</h2>
-        <p>Pluck lists your recent picks before you type. Search by any part of the name, switch between files and folders with Tab, and filter to documents or images.</p>
-      </div>
-      <div>
-        <h2>Saving something</h2>
-        <p>The same panel finds folders instead. Your file name stays, you can rename it in place, and the folders you save to most come first. Pin the ones you never want to lose.</p>
-      </div>
-      <div class="wide">
-        <h2>Moving files</h2>
-        <p>Select files in File Explorer and press Ctrl+Alt+M. Search for the destination folder, then press Enter to move or Ctrl+Enter to copy. Windows does the work, so you keep its progress window, its conflict prompts and Undo.</p>
-      </div>
-      <div>
-        <h2>Opening anything</h2>
-        <p>No dialog needed. Press Ctrl+Alt+O anywhere, find a file or folder, and Enter opens it. Ctrl+Enter shows it in File Explorer.</p>
-      </div>
-      <div>
-        <h2>Several files, or a folder</h2>
-        <p>When an app takes several files, mark them with Ctrl+M and pick them all at once. Select Folder pickers get the folders view, and Enter hands the folder over.</p>
-      </div>
-      <div>
-        <h2>Seeing it first</h2>
-        <p>Pictures show a thumbnail, so you do not pick between IMG_0931 and IMG_0932 blind. Today and This week narrow the list to what you just downloaded.</p>
-      </div>
-      <div>
-        <h2>Taking it elsewhere</h2>
-        <p>Drag a result into a chat or an upload box that has no Open dialog, or press Ctrl+Shift+C to copy its path.</p>
-      </div>
+    <section class="features" id="features">
+      <h2 class="wrap">One search, wherever you need a file.</h2>
+      <ul class="jobs">
+        <li>
+          <div class="wrap">
+            <h3>Open a file</h3>
+            <p>Your recent picks are listed before you type. Search any part of the name, then filter to documents or images.</p>
+            <span class="combo"><kbd>Enter</kbd></span>
+          </div>
+        </li>
+        <li>
+          <div class="wrap">
+            <h3>Save into a folder</h3>
+            <p>The same panel finds folders instead. Rename the file in place, and the folders you save to most come first.</p>
+            <span class="combo"><kbd>Ctrl</kbd><kbd>P</kbd></span>
+          </div>
+        </li>
+        <li>
+          <div class="wrap">
+            <h3>Move or copy</h3>
+            <p>Select files in File Explorer, search for the destination, and Windows does the work with its own progress window and Undo.</p>
+            <span class="combo"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>M</kbd></span>
+          </div>
+        </li>
+        <li>
+          <div class="wrap">
+            <h3>Open anything</h3>
+            <p>No dialog needed. Call the panel from anywhere, find a file or folder, and open it.</p>
+            <span class="combo"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>O</kbd></span>
+          </div>
+        </li>
+        <li>
+          <div class="wrap">
+            <h3>Take several</h3>
+            <p>When an app accepts more than one file, mark each and pick them together. Select Folder pickers work too.</p>
+            <span class="combo"><kbd>Ctrl</kbd><kbd>M</kbd></span>
+          </div>
+        </li>
+        <li>
+          <div class="wrap">
+            <h3>Look first</h3>
+            <p>Pictures show a thumbnail, so IMG_0931 and IMG_0932 are no longer a coin toss. Today and This week narrow things down.</p>
+            <span class="combo"><kbd>Ctrl</kbd><kbd>T</kbd></span>
+          </div>
+        </li>
+        <li>
+          <div class="wrap">
+            <h3>Drag it out</h3>
+            <p>Drop a result into a chat or an upload box that has no Open dialog, or copy its path.</p>
+            <span class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>C</kbd></span>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <section class="keys wrap" id="keys">
-      <h2>Your hands stay on the keyboard</h2>
-      <dl>
-        <div><dt><kbd>Ctrl</kbd><kbd>Space</kbd></dt><dd>Bring the panel back on a dialog, or hide it. The hotkey is only taken while a dialog is open.</dd></div>
-        <div><dt><kbd>&uarr;</kbd><kbd>&darr;</kbd></dt><dd>Move through results.</dd></div>
-        <div><dt><kbd>Enter</kbd></dt><dd>Pick the file, or save into the folder.</dd></div>
-        <div><dt><kbd>Tab</kbd></dt><dd>Switch between files and folders. In Save and Move or copy, or with nothing found, search every local drive.</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>E</kbd></dt><dd>Search every local drive, even when your folders have some results.</dd></div>
-        <div><dt><kbd>&rarr;</kbd></dt><dd>While saving, step into the selected folder.</dd></div>
-        <div><dt><kbd>Shift</kbd><kbd>Enter</kbd></dt><dd>Look inside the selected folder, or for a file, at the folder it is in.</dd></div>
-        <div><dt><kbd>&larr;</kbd></dt><dd>On an empty search, step back out.</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>T</kbd></dt><dd>Show only files from today, then this week, then everything.</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>C</kbd></dt><dd>Copy the path of the selected file.</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>N</kbd></dt><dd>Add a folder to the index.</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>P</kbd></dt><dd>Pin or unpin a folder.</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>M</kbd></dt><dd>Mark a file, when the app takes several. Enter picks every marked file.</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>O</kbd></dt><dd>Anywhere, open any file or folder you search for.</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>M</kbd></dt><dd>In File Explorer, move the selected files to a folder you search for. Ctrl+Enter copies.</dd></div>
-        <div><dt><kbd>Esc</kbd></dt><dd>Dismiss and go back to the dialog.</dd></div>
-      </dl>
+      <h2>Your hands stay on the keys.</h2>
+      <p class="lead">Point at a shortcut to light it up, or press keys on your own keyboard.</p>
+      <div class="board" id="board" aria-hidden="true"></div>
+      <ul class="shortcuts" id="shortcuts">
+        <li tabindex="0" data-keys="Ctrl Space"><span><kbd>Ctrl</kbd><kbd>Space</kbd></span>Bring the panel back on a dialog, or hide it</li>
+        <li tabindex="0" data-keys="Up Down"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd></span>Move through results</li>
+        <li tabindex="0" data-keys="Enter"><span><kbd>Enter</kbd></span>Pick the file, or save into the folder</li>
+        <li tabindex="0" data-keys="Tab"><span><kbd>Tab</kbd></span>Switch between files and folders</li>
+        <li tabindex="0" data-keys="Ctrl E"><span><kbd>Ctrl</kbd><kbd>E</kbd></span>Search every local drive</li>
+        <li tabindex="0" data-keys="Right"><span><kbd>&rarr;</kbd></span>Open the selected folder</li>
+        <li tabindex="0" data-keys="Shift Enter"><span><kbd>Shift</kbd><kbd>Enter</kbd></span>Look inside, or at the files beside it</li>
+        <li tabindex="0" data-keys="Left"><span><kbd>&larr;</kbd></span>On an empty search, step back out</li>
+        <li tabindex="0" data-keys="Ctrl T"><span><kbd>Ctrl</kbd><kbd>T</kbd></span>Today, this week, then everything</li>
+        <li tabindex="0" data-keys="Ctrl Shift C"><span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>C</kbd></span>Copy the path</li>
+        <li tabindex="0" data-keys="Ctrl N"><span><kbd>Ctrl</kbd><kbd>N</kbd></span>Add a folder to the index</li>
+        <li tabindex="0" data-keys="Ctrl P"><span><kbd>Ctrl</kbd><kbd>P</kbd></span>Pin or unpin a folder</li>
+        <li tabindex="0" data-keys="Ctrl M"><span><kbd>Ctrl</kbd><kbd>M</kbd></span>Mark files, then Enter picks them all</li>
+        <li tabindex="0" data-keys="Ctrl Alt O"><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>O</kbd></span>Open any file or folder, from anywhere</li>
+        <li tabindex="0" data-keys="Ctrl Alt M"><span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>M</kbd></span>Move the files selected in Explorer</li>
+        <li tabindex="0" data-keys="Esc"><span><kbd>Esc</kbd></span>Dismiss and return to the dialog</li>
+      </ul>
     </section>
 
-    <section class="local" id="privacy">
+    <section class="privacy" id="privacy">
       <div class="wrap">
         <h2>Your file names never leave your PC.</h2>
-        <div class="local-copy">
-          <p>Pluck makes no network calls and collects no telemetry. It does not even check for updates by itself: Check for updates in its tray menu opens this page. The index, your history and your pins live in <code>%LOCALAPPDATA%\Pluck</code>.</p>
-          <p>The panel is drawn with Microsoft's WebView2, which would normally talk to Microsoft in the background. Pluck turns those services off and blocks name resolution for its browser processes.</p>
-          <p>It indexes Desktop, Documents and Downloads to begin with. You choose what else it sees. This website has no analytics and sets no cookies.</p>
+        <div class="privacy-grid">
+          <div class="privacy-copy">
+            <p>Pluck makes no network calls and collects no telemetry. It does not even check for updates by itself: Check for updates in its tray menu opens this page.</p>
+            <p>The panel is drawn with Microsoft's WebView2, which would normally talk to Microsoft in the background. Pluck turns those services off and blocks name resolution for its browser processes.</p>
+            <p>It indexes Desktop, Documents and Downloads to begin with, and you choose what else it sees. This website has no analytics and sets no cookies.</p>
+          </div>
+          <div class="kept">
+            <h3>Everything it keeps, in <code>%LOCALAPPDATA%\Pluck</code></h3>
+            <dl>
+              <div><dt>settings.json</dt><dd>folders, hotkeys, theme</dd></div>
+              <div><dt>index.db</dt><dd>file index, history, pins</dd></div>
+              <div><dt>pluck.log</dt><dd>detected dialogs, errors</dd></div>
+              <div><dt>WebView2\</dt><dd>the panel's browser profile</dd></div>
+            </dl>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="download wrap" id="download">
-      <h2>Download Pluck 0.5.0</h2>
+      <h2>Get Pluck 0.5.0</h2>
       <p class="lead">Run the installer, or unzip a portable build anywhere and run <code>Pluck.exe</code>. Pluck lives in the tray.</p>
 
-      <div class="build main-build">
-        <div>
-          <h3>Installer</h3>
-          <p>Installs for you only, with a Start menu entry and an uninstaller. No administrator rights. Pick this one if you are not sure.</p>
-          <p class="meta">64-bit setup, 68 MB</p>
-          <p class="hash">SHA-256 <code>4f48bf2bc83805051caab7e7c177c00b787ead62bfa929e4a879f75d6cf8ba6f</code></p>
-        </div>
-        <a class="button" href="downloads/Pluck-Setup-0.5.0-win-x64.exe" download>Download installer</a>
-      </div>
-
-      <div class="build">
-        <div>
-          <h3>Standalone</h3>
-          <p>Portable. Everything included, nothing to install.</p>
-          <p class="meta">64-bit zip, 63 MB</p>
-          <p class="hash">SHA-256 <code>e22a707093198b4fc2942ea10eb20296ead52006d582a43c6346963ade99b9cb</code></p>
-        </div>
-        <a class="button outline" href="downloads/Pluck-0.5.0-win-x64-standalone.zip" download>Download standalone</a>
-      </div>
-
-      <div class="build">
-        <div>
-          <h3>Small</h3>
-          <p>Portable. Needs the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 Desktop Runtime</a> already installed.</p>
-          <p class="meta">64-bit zip, 2 MB</p>
-          <p class="hash">SHA-256 <code>b43def9770139d5f796ba53a9b29b9e30ccd0f23287207b4f6a8e43c5afa4284</code></p>
-        </div>
-        <a class="button outline" href="downloads/Pluck-0.5.0-win-x64.zip" download>Download small</a>
-      </div>
+      <ul class="builds">
+        <li class="main-build">
+          <div class="build-top">
+            <div>
+              <h3>Pluck-Setup-0.5.0-win-x64.exe</h3>
+              <p>Installer, 68 MB. Installs for you only, with a Start menu entry and an uninstaller, and no administrator rights. Pick this one if you are not sure.</p>
+            </div>
+            <a class="button" href="https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-Setup-0.5.0-win-x64.exe">Download installer</a>
+          </div>
+          <p class="hash">SHA-256 <code>4f48bf2bc83805051caab7e7c177c00b787ead62bfa929e4a879f75d6cf8ba6f</code> <button type="button" class="copy">Copy</button></p>
+        </li>
+        <li>
+          <div class="build-top">
+            <div>
+              <h3>Pluck-0.5.0-win-x64-standalone.zip</h3>
+              <p>Portable, 63 MB. Everything included, nothing to install.</p>
+            </div>
+            <a class="button outline" href="https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-0.5.0-win-x64-standalone.zip">Download standalone</a>
+          </div>
+          <p class="hash">SHA-256 <code>e22a707093198b4fc2942ea10eb20296ead52006d582a43c6346963ade99b9cb</code> <button type="button" class="copy">Copy</button></p>
+        </li>
+        <li>
+          <div class="build-top">
+            <div>
+              <h3>Pluck-0.5.0-win-x64.zip</h3>
+              <p>Portable, 2 MB. Needs the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 Desktop Runtime</a> already installed.</p>
+            </div>
+            <a class="button outline" href="https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-0.5.0-win-x64.zip">Download small</a>
+          </div>
+          <p class="hash">SHA-256 <code>b43def9770139d5f796ba53a9b29b9e30ccd0f23287207b4f6a8e43c5afa4284</code> <button type="button" class="copy">Copy</button></p>
+        </li>
+      </ul>
 
       <div class="notes">
         <div>
@@ -237,15 +283,43 @@
     </section>
   </main>
 
-  <footer class="bottom wrap">
-    <span>Pluck 0.5.0</span>
-    <div class="links">
-      <a href="https://github.com/Abudora-0/Pluck">Source</a>
-      <a href="https://github.com/Abudora-0/Pluck/blob/main/LICENSE">MIT license</a>
-      <a href="fonts/LICENSES.txt">Font licences</a>
+  <footer class="foot">
+    <svg class="strings" id="strings" aria-hidden="true">
+      <path/><path/><path/>
+    </svg>
+
+    <div class="foot-links wrap">
+      <p class="sign">Go on, pluck a string. Then go find your file.</p>
+      <div>
+        <h4>Get it</h4>
+        <a href="https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-Setup-0.5.0-win-x64.exe">Installer</a>
+        <a href="#download">Portable zips</a>
+        <a href="https://github.com/Abudora-0/Pluck/releases">All releases</a>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <a href="https://github.com/Abudora-0/Pluck">Source code</a>
+        <a href="https://github.com/Abudora-0/Pluck/issues">Report a problem</a>
+        <a href="https://github.com/Abudora-0/Pluck#readme">Read the manual</a>
+      </div>
+      <div>
+        <h4>Small print</h4>
+        <a href="https://github.com/Abudora-0/Pluck/blob/main/LICENSE">MIT license</a>
+        <a href="fonts/LICENSES.txt">Font licences</a>
+        <a href="#privacy">Privacy</a>
+      </div>
+    </div>
+
+    <div class="wordmark" aria-hidden="true"><span>P</span><span>l</span><span>u</span><span>c</span><span>k</span></div>
+
+    <div class="foot-end wrap">
+      <span>Pluck 0.5.0 for Windows 10 and 11</span>
+      <a href="#">Back to the top</a>
     </div>
   </footer>
 
   <script src="demo.js"></script>
+  <script src="wall.js" type="module"></script>
+  <script src="page.js" type="module"></script>
 </body>
 </html>

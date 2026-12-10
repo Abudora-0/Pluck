@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffd84a?style=flat-square&labelColor=12144b" alt="Website"></a>
-  <img src="https://img.shields.io/badge/version-0.5.0-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.5.0">
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3a2bd6?style=flat-square&labelColor=12144b" alt="Windows 10 and 11">
-  <img src="https://img.shields.io/badge/.NET-10-3a2bd6?style=flat-square&labelColor=12144b" alt=".NET 10">
-  <img src="https://img.shields.io/badge/telemetry-none-3a2bd6?style=flat-square&labelColor=12144b" alt="No telemetry">
-  <img src="https://img.shields.io/badge/license-MIT-3a2bd6?style=flat-square&labelColor=12144b" alt="MIT license">
+  <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffffff?style=flat-square&labelColor=000000" alt="Website"></a>
+  <img src="https://img.shields.io/badge/version-0.5.0-333333?style=flat-square&labelColor=000000" alt="Version 0.5.0">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-333333?style=flat-square&labelColor=000000" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/.NET-10-333333?style=flat-square&labelColor=000000" alt=".NET 10">
+  <img src="https://img.shields.io/badge/telemetry-none-333333?style=flat-square&labelColor=000000" alt="No telemetry">
+  <img src="https://img.shields.io/badge/license-MIT-333333?style=flat-square&labelColor=000000" alt="MIT license">
 </p>
 
 <p align="center">
@@ -27,15 +27,15 @@ Your files stay on your PC. Pluck makes no network calls and has no telemetry.
 
 | Build | Size | Needs |
 | --- | --- | --- |
-| [Installer](https://pluck-ochre.vercel.app/downloads/Pluck-Setup-0.5.0-win-x64.exe) | 68 MB | Nothing extra. Start here. |
-| [Standalone zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.5.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
-| [Small zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.5.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
+| [Installer](https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-Setup-0.5.0-win-x64.exe) | 68 MB | Nothing extra. Start here. |
+| [Standalone zip](https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-0.5.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
+| [Small zip](https://github.com/Abudora-0/Pluck/releases/download/v0.5.0/Pluck-0.5.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
 
 The installer puts Pluck in `%LOCALAPPDATA%\Programs\Pluck` for you only, so Windows does not ask for administrator rights. It adds a Start menu shortcut and an entry in Installed apps, and running it again updates Pluck and keeps your settings. To remove Pluck, use Installed apps, or run `Pluck.exe --uninstall` from the install folder. For a zip, unzip it anywhere and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed yet, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
 
 For scripts and package managers, `Pluck-Setup-<version>-win-x64.exe --silent` installs with the default options and no window, and `--dir <folder>` picks the folder. A renamed copy needs `--install` as well. `Pluck.exe --uninstall --silent` removes it quietly and keeps your settings.
 
-The same files are attached to each [GitHub release](https://github.com/Abudora-0/Pluck/releases), with SHA-256 checksums on the website and in the release notes.
+These come straight from the [GitHub releases](https://github.com/Abudora-0/Pluck/releases), with SHA-256 checksums on the website and in the release notes.
 
 ## Using it
 
@@ -189,11 +189,7 @@ dotnet run --project tests/Pluck.DialogTests
 - `tests` has the unit tests and the dialog tests
 - `site` is the landing page, plain HTML, CSS and JavaScript
 
-The site is deployed by hand because the download zips aren't kept in git. Copy them into `site/downloads`, then run:
-
-```powershell
-vercel deploy --prod --cwd site
-```
+Vercel deploys `site` on every push to `main`. The page links straight to the files on the GitHub release, so after publishing one, update the version, sizes, SHA-256 and links in `site/index.html` and in this file, then push.
 
 ## Privacy
 
