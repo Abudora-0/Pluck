@@ -141,12 +141,17 @@
 .chips {
   flex: none;
   display: flex;
-  gap: 8px;
+  gap: 6px;
   padding: 0 20px 8px;
+}
+/* The date switches sit apart from the file types. */
+.chip.dated {
+  margin-left: auto;
 }
 .chip {
   height: 28px;
-  padding: 0 12px;
+  padding: 0 10px;
+  white-space: nowrap;
   border: 1px solid var(--line-2);
   border-radius: 14px;
   background: transparent;
@@ -259,6 +264,14 @@ mark {
 .row > .side {
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+.thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--inset);
+  object-fit: cover;
 }
 .tag {
   flex: none;
@@ -314,7 +327,7 @@ mark {
 
 /* Compact rows under the "start typing" headline */
 .row.compact {
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   padding: 9px 12px;
 }
 .row.compact .name {

@@ -10,6 +10,9 @@ public sealed record SearchRequest(string Query, string App)
     public PickAction Action { get; init; } = PickAction.Open;
     public FileFilter Filter { get; init; } = FileFilter.All;
 
+    /// <summary>Only what changed or arrived at or after this moment.</summary>
+    public DateTime? SinceUtc { get; init; }
+
     /// <summary>Limits results to the direct children of this folder (browsing in Save mode).</summary>
     public string? Parent { get; init; }
 }
@@ -41,7 +44,10 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
         var tokens = Tokenize(request.Query);
         if (request.Parent is not null) return Browse(request, tokens, cancel);
         if (tokens.Length == 0)
-            return request.Action == PickAction.Save ? SaveSuggestions(request) : Recent(request);
+        {
+            if (request.Action == PickAction.Save) return SaveSuggestions(request);
+            return request.SinceUtc is null ? Recent(request) : Newest(request);
+        }
 
         var (ranked, total) = Match(request, tokens, index.Snapshot(), Limit, cancel);
         return request.Action == PickAction.Save
@@ -123,6 +129,7 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
     private static bool Wanted(SearchRequest request, IndexEntry entry)
     {
         if (entry.IsDirectory != request.Folders) return false;
+        if (request.SinceUtc is { } since && entry.ModifiedUtc < since) return false;
         // Reading the extension allocates, so only do it when a filter needs it.
         return entry.IsDirectory || request.Filter == FileFilter.All || FileCategory.Passes(request.Filter, entry.Extension);
     }
@@ -231,6 +238,16 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
         return new SearchResponse(groups, groups.Sum(g => g.Hits.Count));
     }
 
+    /// <summary>With a date picked and nothing typed, what is new matters more than what was used before.</summary>
+    private SearchResponse Newest(SearchRequest request)
+    {
+        var matching = index.Snapshot().Where(e => Wanted(request, e)).ToList();
+        var groups = new List<SearchGroup>();
+        Add(groups, "Newest first",
+            matching.OrderByDescending(e => e.ModifiedUtc).Take(Limit).Select(e => ToCandidate(e, request)), []);
+        return new SearchResponse(groups, matching.Count);
+    }
+
     private SearchResponse Browse(SearchRequest request, string[] tokens, CancellationToken cancel)
     {
         var parent = request.Parent!.TrimEnd('\\');
@@ -270,8 +287,8 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
         var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System };
         try
         {
-            return [.. new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options).Take(DiskBrowseLimit).Select(info =>
-                new IndexEntry(info.FullName, folder, info is DirectoryInfo, (info as FileInfo)?.Length ?? 0, info.LastWriteTimeUtc))];
+            return [.. new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options).Take(DiskBrowseLimit)
+                .Select(info => Crawler.ToEntry(info, folder)).OfType<IndexEntry>()];
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

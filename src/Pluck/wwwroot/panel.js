@@ -9,6 +9,7 @@ const state = {
   app: '',
   fileName: '',
   filter: 'all',
+  date: '',
   folders: false,
   everywhere: false,
   parents: [],
@@ -22,6 +23,13 @@ const state = {
   marked: [],
   launch: false,
 };
+
+// A row held down, until it is let go or pulled far enough to be a drag.
+let press = null;
+// Set once a drag starts, so letting go over the same row is not read as a click.
+let dragged = false;
+// Pictures Windows could not draw, so they are not asked for again on every redraw.
+const noPicture = new Set();
 
 const query = $('query');
 const body = $('body');
@@ -65,6 +73,7 @@ function search() {
     seq: state.seq,
     text: query.value,
     filter: state.filter,
+    date: foldersOnly() || state.folders ? '' : state.date,
     folders: foldersOnly() || state.folders,
     everywhere: state.everywhere,
     parent: parent(),
@@ -79,6 +88,7 @@ function startSession(message) {
     typeExtension: message.typeExtension ?? '',
     transfer: message.transfer ?? null,
     filter: message.filter,
+    date: '',
     folders: false,
     everywhere: false,
     parents: message.parent ? [message.parent] : [],
@@ -111,7 +121,8 @@ function renderChrome() {
   else if (state.everywhere) label += ' anywhere on this PC';
   $('searchLabel').textContent = label;
   for (const chip of $('chips').children) {
-    chip.setAttribute('aria-pressed', String(chip.dataset.filter === state.filter));
+    const on = chip.dataset.date ? chip.dataset.date === state.date : chip.dataset.filter === state.filter;
+    chip.setAttribute('aria-pressed', String(on));
   }
   renderFileName();
   renderCaret();
@@ -181,7 +192,8 @@ function renderReach(view) {
 function renderRows(isEmpty) {
   const compact = isEmpty && !foldersOnly();
   if (compact && !parent()) {
-    const invite = rows().length > 0 ? 'Start typing, or take a recent one.' : 'Start typing to find it.';
+    let invite = rows().length > 0 ? 'Start typing, or take a recent one.' : 'Start typing to find it.';
+    if (state.date) invite = rows().length > 0 ? `${datePhrase()}.` : `Nothing from ${datePhrase().toLowerCase()}.`;
     body.append(el('div', 'headline invite', invite));
   }
   // Last used only means something in a list nobody has searched or opened yet.
@@ -201,11 +213,16 @@ function rowElement(row, index, compact, showWhen) {
   const button = el('button', ['row', compact ? 'compact' : '', showWhen ? '' : 'bare'].join(' ').replace(/\s+/g, ' ').trim());
   button.type = 'button';
   button.tabIndex = -1;
-  button.title = row.path;
+  button.title = `${row.path}\nDrag it into another app. Ctrl+Shift+C copies the path.`;
   button.setAttribute('role', 'option');
   button.setAttribute('aria-selected', String(selected));
   if (canMark() && state.marked.includes(row.path)) button.classList.add('marked');
+  button.addEventListener('mousedown', (event) => {
+    dragged = false;
+    if (event.button === 0) press = { x: event.clientX, y: event.clientY, path: row.path };
+  });
   button.addEventListener('click', (event) => {
+    if (dragged) return;
     state.selected = index;
     if (event.ctrlKey && canMark()) toggleMark(row);
     else pick();
@@ -224,7 +241,7 @@ function rowElement(row, index, compact, showWhen) {
   main.append(name, path);
   if (showWhen) button.append(el('span', 'rail', row.when));
   button.append(main);
-  if (!compact) button.append(sideElement(row));
+  if (!compact || pictured(row)) button.append(sideElement(row));
   return button;
 }
 
@@ -233,8 +250,24 @@ function sideElement(row) {
   const side = el('span', 'side');
   if (canMark() && state.marked.includes(row.path)) side.append(el('span', 'tag', 'Marked'));
   else if (row.pinned) side.append(el('span', 'tag', 'Pinned'));
-  else if (!row.isFolder && row.size) side.append(el('span', 'size', row.size));
+  else if (!row.isFolder && row.size && !pictured(row)) side.append(el('span', 'size', row.size));
+  if (pictured(row)) side.append(thumbnail(row));
   return side;
+}
+
+const pictured = (row) => row.thumb !== '' && !noPicture.has(row.thumb);
+
+function thumbnail(row) {
+  const image = el('img', 'thumb');
+  image.alt = '';
+  image.draggable = false;
+  // Windows has no picture for some files, and those show their size after all.
+  image.addEventListener('error', () => {
+    noPicture.add(row.thumb);
+    image.replaceWith(el('span', 'size', row.size));
+  });
+  image.src = row.thumb;
+  return image;
 }
 
 function folderIcon(selected) {
@@ -266,6 +299,8 @@ function highlighted(text, ranges) {
   return span;
 }
 
+const datePhrase = () => (state.date === 'today' ? 'Today' : 'This week');
+
 function renderNothing() {
   const { query: text, folderCount, everywhere, searching } = state.results;
   const message = el('div', 'message');
@@ -279,9 +314,10 @@ function renderNothing() {
 
   headline.append('Nothing named ', el('mark', '', text), '.');
   const folders = folderCount === 1 ? 'the one folder' : `the ${folderCount} folders`;
-  const note = everywhere
+  let note = everywhere
     ? 'Pluck looked through every local drive. System folders are left out.'
     : `Pluck looked through ${folders} it indexes. The file may live somewhere else.`;
+  if (state.date && !foldersOnly() && !state.folders) note += ` Only files from ${datePhrase().toLowerCase()} are shown.`;
 
   const actions = el('div', 'actions');
   if (!everywhere) actions.append(action('Search every folder on this PC', 'Tab', searchEverywhere, true));
@@ -451,6 +487,14 @@ function pick(alternate = false) {
   });
 }
 
+/** Ctrl+Shift+C, as in File Explorer: the path of the selected file, or of every marked one. */
+function copyPaths() {
+  whenCurrent(() => {
+    if (canMark() && state.marked.length) send({ type: 'copyPath', paths: state.marked });
+    else if (current()) send({ type: 'copyPath', paths: [current().path] });
+  });
+}
+
 /** Shift+Enter: look inside the selected folder, or for a file, at the folder it is in. */
 function browse() {
   whenCurrent(() => {
@@ -483,6 +527,15 @@ function setFilter(filter) {
   refresh();
   query.focus();
 }
+
+/** Today and This week are switches: choosing the one that is on turns it off again. */
+function setDate(date) {
+  state.date = state.date === date ? '' : date;
+  refresh();
+  query.focus();
+}
+
+const nextDate = () => ({ '': 'today', today: 'week', week: 'week' })[state.date];
 
 function openFolder(row) {
   const folder = row.isFolder ? row.path : row.path.slice(0, row.path.lastIndexOf('\\'));
@@ -563,6 +616,13 @@ function onKey(event) {
       state.folders = !state.folders;
       refresh();
     }
+  } else if (event.ctrlKey && event.shiftKey && key.toLowerCase() === 'c') {
+    event.preventDefault();
+    copyPaths();
+  } else if (event.ctrlKey && key.toLowerCase() === 't') {
+    event.preventDefault();
+    // Any date, Today, This week, then any date again.
+    if (!$('chips').hidden) setDate(nextDate());
   } else if (event.ctrlKey && key.toLowerCase() === 'm') {
     event.preventDefault();
     whenCurrent(() => toggleMark(current()));
@@ -602,9 +662,25 @@ document.addEventListener('keydown', onKey);
 document.addEventListener('mousedown', (event) => {
   if (!event.target.closest('input, .scroll')) event.preventDefault();
 });
+// A page cannot hand real files to another app, so the window starts the drag.
+document.addEventListener('mousemove', (event) => {
+  if (!press) return;
+  if (event.buttons !== 1) {
+    press = null;
+  } else if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) {
+    const { path } = press;
+    press = null;
+    dragged = true;
+    send({ type: 'drag', paths: canMark() && state.marked.includes(path) ? state.marked : [path] });
+  }
+});
+document.addEventListener('mouseup', () => {
+  press = null;
+});
 $('chips').addEventListener('click', (event) => {
-  const chip = event.target.closest('[data-filter]');
-  if (chip) setFilter(chip.dataset.filter);
+  const chip = event.target.closest('.chip');
+  if (chip?.dataset.date) setDate(chip.dataset.date);
+  else if (chip) setFilter(chip.dataset.filter);
 });
 $('rename').addEventListener('click', startRename);
 $('savingInput').addEventListener('blur', () => endRename(true));

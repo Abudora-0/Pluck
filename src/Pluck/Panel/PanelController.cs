@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Pluck.Core.Dialogs;
 using Pluck.Core.History;
@@ -36,12 +37,15 @@ internal sealed class PanelController(
     public DialogSession? Session { get; private set; }
     public bool IsFirstRun { get; set; }
     public bool Visible => window.Visible;
+    /// <summary>A result is being dragged out, so other windows coming to the front mean nothing yet.</summary>
+    public bool Dragging { get; private set; }
     public bool Owns(nint hwnd) => window.Owns(hwnd);
 
     public event Action<DialogSession, string, bool>? Picked;
     public event Action<DialogSession, IReadOnlyList<string>>? PickedMany;
     public event Action<DialogSession, string, bool>? Launched;
     public event Action<DialogSession, string, bool>? Transferred;
+    public event Action<DialogSession, IReadOnlyList<string>, bool>? DragEnded;
     public event Action? Dismissed;
     public event Action? AddFolderRequested;
 
@@ -84,7 +88,7 @@ internal sealed class PanelController(
         try
         {
             // The empty panel shows at once, so the moment it takes to load again is visible rather than dead air.
-            if (window.IsAsleep) window.Reveal(Position(session), Scale(session.Handle), activate: false);
+            if (window.IsAsleep) window.Reveal(Position(session), Native.ScaleOfMonitor(session.Handle), activate: false);
             if (!await Awake() || !Native.IsWindow(session.Handle)) return;
         }
         catch (Exception e)
@@ -94,14 +98,14 @@ internal sealed class PanelController(
         }
         if (!ReferenceEquals(Session, session)) Bind(session);
         else if (session.Mode == DialogMode.Save) PostFileName(session);
-        window.Reveal(Position(session), Scale(session.Handle), activate);
+        window.Reveal(Position(session), Native.ScaleOfMonitor(session.Handle), activate);
         // Files may have changed while the panel was away.
         window.Post(new { type = "refresh" });
     }
 
     public void Reposition()
     {
-        if (Session is { } session && Visible) window.Reveal(Position(session), Scale(session.Handle), activate: false);
+        if (Session is { } session && Visible) window.Reveal(Position(session), Native.ScaleOfMonitor(session.Handle), activate: false);
     }
 
     public void ShowFirstRun()
@@ -196,19 +200,11 @@ internal sealed class PanelController(
             window.Post(new { type = "fileName", name });
     }
 
-    private static float Scale(nint dialog)
-    {
-        // The desktop has no window of its own to ask, so the system's scale stands in.
-        var dpi = dialog == 0 ? 0 : Native.GetDpiForWindow(dialog);
-        if (dpi == 0) dpi = Native.GetDpiForSystem();
-        return dpi / 96f;
-    }
-
     private static ScreenRect Position(DialogSession session)
     {
-        if (session.Launch) return Centered(session);
+        if (session.Launch) return Centered();
         var dialog = Native.Bounds(session.Handle);
-        var scale = Scale(session.Handle);
+        var scale = Native.ScaleOfMonitor(session.Handle);
         var area = Screen.FromHandle(session.Handle).WorkingArea;
         var height = session.Mode == DialogMode.Save ? SaveHeight : OpenHeight;
         return PanelPlacement.Dock(dialog, (int)(Width * scale), (int)(height * scale),
@@ -216,11 +212,11 @@ internal sealed class PanelController(
     }
 
     /// <summary>With no dialog to sit beside, the panel takes the middle of the screen the mouse is on.</summary>
-    private static ScreenRect Centered(DialogSession session)
+    private static ScreenRect Centered()
     {
         var screen = Screen.FromPoint(Cursor.Position);
         var area = screen.WorkingArea;
-        var scale = Scale(session.Handle);
+        var scale = Native.ScaleOfMonitor(Cursor.Position);
         var width = (int)(Width * scale);
         var height = Math.Min((int)(OpenHeight * scale), area.Height);
         return new ScreenRect(area.Left + (area.Width - width) / 2, area.Top + (area.Height - height) / 2, width, height);
@@ -248,7 +244,15 @@ internal sealed class PanelController(
                 Pick(session, message.GetProperty("path").GetString()!);
                 break;
             case "pickMany" when Session is { Info.Multiple: true } session:
-                PickMany(session, [.. message.GetProperty("paths").EnumerateArray().Select(p => p.GetString()!)]);
+                PickMany(session, Paths(message));
+                break;
+            case "copyPath":
+                CopyPaths(Paths(message));
+                break;
+            case "drag" when Session is { } session:
+                var dragged = Paths(message);
+                // A drag runs its own message loop, which must not sit inside the page's message handler.
+                window.BeginInvoke(() => Drag(session, dragged));
                 break;
             case "dismiss":
                 Dismissed?.Invoke();
@@ -264,6 +268,43 @@ internal sealed class PanelController(
                 session.RenamedTo = message.GetProperty("name").GetString();
                 break;
         }
+    }
+
+    private static List<string> Paths(JsonElement message) =>
+        [.. message.GetProperty("paths").EnumerateArray().Select(p => p.GetString()!)];
+
+    private void CopyPaths(List<string> paths)
+    {
+        try
+        {
+            Clipboard.SetText(string.Join(Environment.NewLine, paths));
+            window.Post(new { type = "notice", text = paths.Count == 1 ? "Path copied." : $"{paths.Count} paths copied." });
+        }
+        catch (ExternalException)
+        {
+            window.Post(new { type = "notice", text = "Another app is holding the clipboard. Try again." });
+        }
+    }
+
+    private void Drag(DialogSession session, List<string> paths)
+    {
+        var files = paths.Where(p => File.Exists(p) || Directory.Exists(p)).ToArray();
+        // The button may be up again by now, and a drag started without it would drop at once.
+        if (files.Length == 0 || (Control.MouseButtons & MouseButtons.Left) == 0) return;
+
+        var dropped = false;
+        Dragging = true;
+        try
+        {
+            // Never a move: whatever takes the drop, the file stays where it is.
+            var data = new DataObject(DataFormats.FileDrop, files);
+            dropped = window.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link) != DragDropEffects.None;
+        }
+        finally
+        {
+            Dragging = false;
+        }
+        DragEnded?.Invoke(session, files, dropped);
     }
 
     private void Pick(DialogSession session, string path)
@@ -322,6 +363,7 @@ internal sealed class PanelController(
                 Action = PickActionFor(session.Mode),
                 Filter = Enum.Parse<FileFilter>(message.GetProperty("filter").GetString()!, ignoreCase: true),
                 Parent = message.GetProperty("parent").GetString(),
+                SinceUtc = Since(message.GetProperty("date").GetString()),
             };
 
             if (_everywhere)
@@ -351,6 +393,14 @@ internal sealed class PanelController(
             Log.Write($"Search failed: {e}");
         }
     }
+
+    /// <summary>Where the Today and This week filters start, by the clock on this PC.</summary>
+    private static DateTime? Since(string? date) => date switch
+    {
+        "today" => DateTime.Today.ToUniversalTime(),
+        "week" => DateTime.Today.AddDays(-6).ToUniversalTime(),
+        _ => null,
+    };
 
     /// <summary>Folder pickers choose a destination, so they share the Save history of folders.</summary>
     public static PickAction PickActionFor(DialogMode mode) => mode == DialogMode.Open ? PickAction.Open : PickAction.Save;

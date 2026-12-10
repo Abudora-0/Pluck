@@ -16,13 +16,13 @@ internal enum SetupMode
 /// <summary>The window that installs and removes Pluck. It is the app's own window and pages, so it looks like the app.</summary>
 internal sealed class SetupController : ApplicationContext
 {
-    private const int Width = 520;
-    private const int Height = 640;
+    private const int Width = 760;
+    private const int Height = 600;
 
     private readonly SetupMode _mode;
     private readonly string _work = Path.Combine(Path.GetTempPath(), $"PluckSetup-{Environment.ProcessId}");
     private readonly InstalledCopy? _existing = Installer.Find();
-    private readonly WebWindow _window = new(floating: false) { Icon = Logo.Icon(32, lightBackground: false) };
+    private readonly WebWindow _window = new(floating: false) { Text = "Pluck Setup", Icon = Logo.Icon(32, lightBackground: false) };
 
     private string _directory;
     private string _pages = "";

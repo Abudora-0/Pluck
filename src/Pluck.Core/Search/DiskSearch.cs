@@ -78,6 +78,7 @@ public static class DiskSearch
         if (info is DirectoryInfo != request.Folders) return null;
         if (Crawler.ToEntry(info, root) is not { } entry) return null;
         if (!entry.IsDirectory && !FileCategory.Passes(request.Filter, entry.Extension)) return null;
+        if (request.SinceUtc is { } since && entry.ModifiedUtc < since) return null;
 
         var positions = new List<int>();
         var quality = SearchEngine.Quality(entry, tokens, positions);

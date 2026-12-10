@@ -63,7 +63,24 @@ internal static class Native
     public static long Style(nint hwnd) => GetWindowLongPtr(hwnd, -16);
 
     [DllImport("user32.dll")]
-    public static extern uint GetDpiForSystem();
+    private static extern nint MonitorFromWindow(nint hwnd, int fallback);
+
+    [DllImport("user32.dll")]
+    private static extern nint MonitorFromPoint(Point point, int fallback);
+
+    [DllImport("shcore.dll")]
+    private static extern int GetDpiForMonitor(nint monitor, int type, out uint x, out uint y);
+
+    /// <summary>
+    /// The scale of the monitor a window is on, not the window's own: an app that is not DPI aware
+    /// reports 100% whatever the screen is set to.
+    /// </summary>
+    public static float ScaleOfMonitor(nint hwnd) => Scale(MonitorFromWindow(hwnd, 1));
+
+    public static float ScaleOfMonitor(Point point) => Scale(MonitorFromPoint(point, 1));
+
+    private static float Scale(nint monitor) =>
+        GetDpiForMonitor(monitor, 0, out var dpi, out _) == 0 ? dpi / 96f : 1;
 
     [DllImport("user32.dll")]
     public static extern nint GetForegroundWindow();
@@ -112,9 +129,6 @@ internal static class Native
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(nint hwnd, out Rect rect);
-
-    [DllImport("user32.dll")]
-    public static extern uint GetDpiForWindow(nint hwnd);
 
     [DllImport("user32.dll")]
     public static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int width, int height, uint flags);

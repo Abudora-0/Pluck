@@ -43,6 +43,37 @@ public sealed class SearchEngineTests : IDisposable
         [.. response.Groups.SelectMany(g => g.Hits).Select(h => h.Entry.Name)];
 
     [Fact]
+    public void A_date_filter_keeps_only_what_is_new()
+    {
+        Add("report old.pdf");
+        var yesterday = $@"{Root}\report yesterday.pdf";
+        var now = $@"{Root}\report now.pdf";
+        _index.Upsert([
+            new IndexEntry(yesterday, Root, false, 100, DateTime.UtcNow.AddDays(-1)),
+            new IndexEntry(now, Root, false, 100, DateTime.UtcNow),
+        ]);
+        var since = DateTime.UtcNow.AddHours(-1);
+
+        var typed = _engine.Search(new SearchRequest("report", "chrome.exe") { SinceUtc = since });
+        var blank = _engine.Search(new SearchRequest("", "chrome.exe") { SinceUtc = DateTime.UtcNow.AddDays(-7) });
+
+        Assert.Equal(["report now.pdf"], Names(typed));
+        Assert.Equal(["report now.pdf", "report yesterday.pdf"], Names(blank));
+        Assert.Equal("Newest first", Assert.Single(blank.Groups).Label);
+    }
+
+    [Fact]
+    public void A_file_that_arrived_today_is_dated_today_however_old_its_contents()
+    {
+        var path = _temp.File("unzipped.txt");
+        File.SetLastWriteTimeUtc(path, Old);
+
+        var entry = Crawler.ToEntry(new FileInfo(path), _temp.Path)!;
+
+        Assert.True(entry.ModifiedUtc > DateTime.UtcNow.AddMinutes(-5));
+    }
+
+    [Fact]
     public void Recent_use_outranks_a_better_name_match()
     {
         Add("invoice.pdf");

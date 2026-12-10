@@ -44,7 +44,10 @@ public static class Crawler
         try
         {
             var size = info is FileInfo file ? file.Length : 0;
-            return new IndexEntry(info.FullName, root, info is DirectoryInfo, size, info.LastWriteTimeUtc);
+            // A downloaded, copied or unzipped file keeps its old write time, so the later of the two counts as its date.
+            var written = info.LastWriteTimeUtc;
+            var created = info.CreationTimeUtc;
+            return new IndexEntry(info.FullName, root, info is DirectoryInfo, size, created > written ? created : written);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

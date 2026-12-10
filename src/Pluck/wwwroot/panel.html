@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://thumbs.pluck.example">
   <title>Pluck</title>
   <link rel="icon" href="data:,">
   <script src="theme.js"></script>
@@ -58,6 +58,8 @@
     <button type="button" class="chip" data-filter="all">All files</button>
     <button type="button" class="chip" data-filter="documents">Documents</button>
     <button type="button" class="chip" data-filter="images">Images</button>
+    <button type="button" class="chip dated" data-date="today" title="Ctrl+T">Today</button>
+    <button type="button" class="chip" data-date="week" title="Ctrl+T">This week</button>
   </div>
 
   <main class="body scroll" id="body" role="listbox"></main>

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffd84a?style=flat-square&labelColor=12144b" alt="Website"></a>
-  <img src="https://img.shields.io/badge/version-0.4.0-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.4.0">
+  <img src="https://img.shields.io/badge/version-0.5.0-3a2bd6?style=flat-square&labelColor=12144b" alt="Version 0.5.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3a2bd6?style=flat-square&labelColor=12144b" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-10-3a2bd6?style=flat-square&labelColor=12144b" alt=".NET 10">
   <img src="https://img.shields.io/badge/telemetry-none-3a2bd6?style=flat-square&labelColor=12144b" alt="No telemetry">
@@ -27,9 +27,9 @@ Your files stay on your PC. Pluck makes no network calls and has no telemetry.
 
 | Build | Size | Needs |
 | --- | --- | --- |
-| [Installer](https://pluck-ochre.vercel.app/downloads/Pluck-Setup-0.4.0-win-x64.exe) | 68 MB | Nothing extra. Start here. |
-| [Standalone zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.4.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
-| [Small zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.4.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
+| [Installer](https://pluck-ochre.vercel.app/downloads/Pluck-Setup-0.5.0-win-x64.exe) | 68 MB | Nothing extra. Start here. |
+| [Standalone zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.5.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
+| [Small zip](https://pluck-ochre.vercel.app/downloads/Pluck-0.5.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
 
 The installer puts Pluck in `%LOCALAPPDATA%\Programs\Pluck` for you only, so Windows does not ask for administrator rights. It adds a Start menu shortcut and an entry in Installed apps, and running it again updates Pluck and keeps your settings. To remove Pluck, use Installed apps, or run `Pluck.exe --uninstall` from the install folder. For a zip, unzip it anywhere and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed yet, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
 
@@ -49,6 +49,8 @@ Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downl
 | Ctrl+M or Ctrl+click | When the dialog takes several files: mark or unmark a file. Enter then picks every marked file. Marked files have to be in one folder |
 | Tab | Open mode: switch between files and folders. In Save and Move or copy, or with no results: search every local drive |
 | Ctrl+E | Search every local drive, even when the index has some results |
+| Ctrl+T | Show only files from today, then from this week, then everything again |
+| Ctrl+Shift+C | Copy the path of the selected file, or of every marked file |
 | Right arrow | Open the selected folder (Save mode and the folders view in Open mode) |
 | Shift+Enter | Look inside the selected folder, even from the middle of a typed name. On a file, show the files beside it. Ctrl+Shift+Enter does the same |
 | Left arrow or Backspace on an empty search | Leave the folder |
@@ -62,6 +64,12 @@ Pluck lives in the tray. On first launch it indexes Desktop, Documents and Downl
 Ctrl+Space is only registered while a file dialog or the panel is active, so it keeps its usual meaning everywhere else. You can change it in Settings.
 
 Select Folder pickers get the folders view, and Enter hands the folder to the app.
+
+Pictures show a small thumbnail, drawn by Windows the same way File Explorer draws them. A file that is only in the cloud gets one only if Windows already has it, so Pluck never makes anything download.
+
+The Today and This week buttons keep only files that changed or arrived in that time, so something you just downloaded or unzipped is one click away. With nothing typed they list the newest first.
+
+You can also drag a result out of the panel and drop it into a chat, an upload box or anywhere else that takes files. It is copied, never moved.
 
 Settings also has a Theme choice, Black and white (the default), Indigo or Light, and it applies at once.
 
@@ -119,7 +127,7 @@ Searching every local drive finds files within about half a second and finishes 
 
 ## Tested
 
-Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Moving and copying from File Explorer (move, copy, cut, undo, right-click launch). Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. In 0.4.0: VLC (Open with several files, and its Select Folder picker), LocalSend (a Flutter app), Brave's Save dialog, the Ctrl+Alt+O launcher and the panel reloading after it was unloaded for being idle. Still unchecked:
+Open and Save dialogs from PowerShell (current and old style), Microsoft Edge, Notepad, Paint and Word (Open and Save), all at 125% display scaling on Windows 11. Moving and copying from File Explorer (move, copy, cut, undo, right-click launch). Also the tray menu, the global hotkey, Add folder, searching every drive, excluded apps, start with Windows, rename and pin, live index updates and the typing fallback. In 0.4.0: VLC (Open with several files, and its Select Folder picker), LocalSend (a Flutter app), Brave's Save dialog, the Ctrl+Alt+O launcher and the panel reloading after it was unloaded for being idle. In 0.5.0: image thumbnails, the Today and This week filters, copying a path and dragging a picture from the panel into VLC. Still unchecked:
 
 - Chrome, Discord, Slack and Photoshop
 - the notice for apps that run as administrator

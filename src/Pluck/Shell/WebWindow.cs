@@ -144,6 +144,11 @@ internal sealed class WebWindow : Form
             if (message.GetProperty("type").GetString() == "ready") _ready.TrySetResult();
             Message?.Invoke(message);
         };
+        if (_floating)
+        {
+            core.AddWebResourceRequestedFilter($"{Thumbnails.Origin}*", CoreWebView2WebResourceContext.Image);
+            core.WebResourceRequested += (_, e) => ServeThumbnail(core, e);
+        }
         core.ProcessFailed += (_, e) =>
         {
             Log.Write($"WebView2 process failed: {e.ProcessFailedKind}");
@@ -151,6 +156,23 @@ internal sealed class WebWindow : Form
         };
         // The page paints in the right colours from its first frame, so the theme goes in the address.
         core.Navigate($"{Origin}{page}?theme={Theme.Current.Id}");
+    }
+
+    private static async void ServeThumbnail(CoreWebView2 core, CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        try
+        {
+            using var deferral = e.GetDeferral();
+            var png = Thumbnails.PathFrom(e.Request.Uri) is { } path ? await Thumbnails.Png(path) : null;
+            e.Response = png is null
+                ? core.Environment.CreateWebResourceResponse(null, 204, "No Picture", "")
+                : core.Environment.CreateWebResourceResponse(
+                    new MemoryStream(png), 200, "OK", "Content-Type: image/png\r\nCache-Control: max-age=600");
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            // The panel was unloaded while the picture was on its way.
+        }
     }
 
     public void Post(object message)

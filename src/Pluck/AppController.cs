@@ -104,6 +104,7 @@ internal sealed class AppController : ApplicationContext
             _panel.Picked += Pick;
             _panel.PickedMany += PickMany;
             _panel.Launched += OpenFound;
+            _panel.DragEnded += OnDragEnded;
             _panel.Dismissed += Dismiss;
             _panel.Transferred += Transfer;
             _panel.AddFolderRequested += () => AddFolder(owner: null);
@@ -183,7 +184,7 @@ internal sealed class AppController : ApplicationContext
             _lastExplorer = hwnd;
             _lastExplorerAt = Environment.TickCount64;
         }
-        if (_panel is null || hwnd == 0 || _panel.Owns(announced) || _panel.Owns(hwnd)) return;
+        if (_panel is null || _panel.Dragging || hwnd == 0 || _panel.Owns(announced) || _panel.Owns(hwnd)) return;
         if (_detached is not null)
         {
             // Clicking anywhere else walks away from a move or copy.
@@ -343,6 +344,19 @@ internal sealed class AppController : ApplicationContext
             Log.Write($"Opening {path} failed: {e.Message}");
             _tray.Toast($"Windows couldn't open {Path.GetFileName(path)}. It may have no app to open it with.");
         }
+    }
+
+    private void OnDragEnded(DialogSession session, IReadOnlyList<string> paths, bool dropped)
+    {
+        if (dropped)
+        {
+            Log.Write($"Dragged {paths.Count} out of the panel");
+            foreach (var path in paths) _usage.Record(path, session.Info.ProcessName, PickAction.Open, DateTime.UtcNow);
+            // Opened on its own, the panel has done its job.
+            if (session.Launch) EndDetached();
+        }
+        // Whatever came to the front during the drag was ignored then.
+        OnForeground(0);
     }
 
     private void EndDetached()

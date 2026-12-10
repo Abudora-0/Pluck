@@ -20,6 +20,21 @@ for (const name of ['Documents/Finance/budget_2026.xlsx', 'Documents/Finance/not
   'Documents/Career/resume.docx', 'Pictures/beach.png', 'Work/Thesis/chapter.docx']) write(path.join(demo, name));
 for (let i = 1; i <= 30; i++) write(path.join(demo, 'Work', 'Paging', `pg_${String(i).padStart(2, '0')}.txt`));
 write(path.join(extra, 'qqx_only_in_extra.txt'));
+// A real picture for the thumbnails, and a file dated a month ago for the date filters.
+const picture = path.join(demo, 'Pictures', 'sunset_photo.png');
+const oldFile = path.join(demo, 'Documents', 'Finance', 'ledger_last_month.txt');
+write(oldFile);
+spawnSync('powershell.exe', ['-NoProfile', '-Command', `
+  Add-Type -AssemblyName System.Drawing
+  $b = New-Object System.Drawing.Bitmap 320, 200
+  $g = [System.Drawing.Graphics]::FromImage($b)
+  $g.Clear([System.Drawing.Color]::Transparent)
+  $g.FillEllipse([System.Drawing.Brushes]::Orange, 60, 20, 200, 160)
+  $b.Save('${picture}')
+  $old = (Get-Date).AddDays(-30)
+  $f = Get-Item '${oldFile}'
+  $f.CreationTime = $old
+  $f.LastWriteTime = $old`]);
 write(path.join(outside, 'zzqv_outside_the_index.txt'));
 const roots = ['Documents', 'Pictures', 'Work'].map((d) => path.join(demo, d));
 const settingsFile = path.join(data, 'settings.json');
@@ -372,6 +387,45 @@ const env = { ...process.env, PLUCK_DATA: data, WEBVIEW2_ADDITIONAL_BROWSER_ARGU
       await again.shot(path.join(shots, 'settings.png'));
       check('settings page has no errors', options.problems.concat(again.problems).length === 0, options.problems.concat(again.problems).join('; '));
       await again.evaluate("document.getElementById('close').click()");
+    });
+
+    await scenario('thumbnails and copy path', async () => {
+      await open('OpenFileDialog');
+      // This dialog is not DPI aware, and the panel has to be drawn at the screen's scale all the same.
+      const width = await panel.evaluate('window.innerWidth');
+      check('the panel is as wide as designed', width > 450 && width <= 460, width);
+      await panel.type('sunset');
+      const drawn = () => panel.evaluate("[...document.querySelectorAll('img.thumb')].some((i) => i.complete && i.naturalWidth > 0)");
+      check('a picture shows its thumbnail', !!(await until('thumbnail', drawn, 8000).catch(() => false)), await panel.evaluate("document.querySelector('.row')?.innerHTML"));
+      await panel.shot(path.join(shots, 'thumbnail.png'));
+      const clipboard = (...args) => spawnSync('powershell.exe', ['-NoProfile', '-Command', ...args], { encoding: 'utf8' }).stdout.trim();
+      const before = clipboard('Get-Clipboard -Raw');
+      await panel.key('c', 10);
+      await sleep(500);
+      check('Ctrl+Shift+C copies the path', clipboard('Get-Clipboard') === picture, clipboard('Get-Clipboard'));
+      check('and says so', (await text()).includes('Path copied'), await text());
+      spawnSync('powershell.exe', ['-NoProfile', '-Command', '$input | Set-Clipboard'], { input: before });
+    });
+
+    await scenario('date filters', async () => {
+      await open('OpenFileDialog');
+      const pressed = (date) => panel.evaluate(`document.querySelector('.chip[data-date="${date}"]').getAttribute('aria-pressed')`);
+      await panel.type('ledger');
+      check('an old file is found with no date chosen', (await text()).includes('ledger_last_month.txt'), await text());
+      await panel.click('.chip[data-date="today"]');
+      check('Today leaves it out', (await text()).includes('Nothing named') && (await lower()).includes('only files from today'), await text());
+      await panel.shot(path.join(shots, 'date-none.png'));
+      await panel.click('.chip[data-date="today"]');
+      check('choosing Today again turns it off', (await pressed('today')) === 'false' && (await text()).includes('ledger_last_month.txt'), await text());
+      await clear();
+      await panel.click('.chip[data-date="week"]');
+      await sleep(500);
+      const week = await lower();
+      check('with nothing typed it lists the newest first', week.includes('newest first') && week.includes('sunset_photo.png') && !week.includes('ledger_last_month'), week);
+      await panel.shot(path.join(shots, 'this-week.png'));
+      await panel.key('t', 2);
+      await panel.key('t', 2);
+      check('Ctrl+T goes round to Today', (await pressed('today')) === 'true' && (await pressed('week')) === 'false');
     });
 
     check('panel page has no errors', panel.problems.length === 0, panel.problems.join('; '));

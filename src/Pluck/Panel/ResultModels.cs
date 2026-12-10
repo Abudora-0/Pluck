@@ -1,6 +1,7 @@
 using Pluck.Core.Display;
 using Pluck.Core.History;
 using Pluck.Core.Search;
+using Pluck.Shell;
 
 namespace Pluck.Panel;
 
@@ -16,7 +17,8 @@ internal sealed record RowModel(
     string Ext,
     string Size,
     int Saves,
-    bool Pinned);
+    bool Pinned,
+    string Thumb);
 
 internal sealed record GroupModel(string Label, IReadOnlyList<RowModel> Rows);
 
@@ -47,6 +49,7 @@ internal static class ResultModels
             extension.Length > LongestTag ? extension[..LongestTag] : extension,
             entry.IsDirectory ? "" : Format.Size(entry.Size),
             action == PickAction.Save ? hit.Usage.Count : 0,
-            hit.Pinned);
+            hit.Pinned,
+            Thumbnails.Url(entry));
     }
 }

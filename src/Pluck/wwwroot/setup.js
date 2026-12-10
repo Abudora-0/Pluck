@@ -21,6 +21,11 @@ function show(view) {
   for (const id of views) $(id).hidden = id !== view;
 }
 
+// The middle bar of the big mark starts level with the others and is plucked out as the work goes.
+function pluck(percent) {
+  document.querySelector('.rail .logo-mid').style.transform = `translateX(${(percent / 100 - 1) * 8}px)`;
+}
+
 function setFlag(button, on) {
   button.setAttribute('aria-checked', String(on));
 }
@@ -59,6 +64,7 @@ function progress(percent, text) {
   $('meter').setAttribute('aria-valuenow', String(percent));
   $('percent').textContent = `${percent}%`;
   $('step').textContent = text;
+  pluck(percent);
 }
 
 function buttons({ cancel, go }) {
