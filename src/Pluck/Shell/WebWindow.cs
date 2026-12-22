@@ -86,6 +86,11 @@ internal sealed class WebWindow : Form
     {
         if (IsAsleep || Visible || _environment is null) return;
         IsAsleep = true;
+        ReplaceView();
+    }
+
+    private void ReplaceView()
+    {
         Controls.Remove(_web);
         _web.Dispose();
         _web = NewView();
@@ -103,6 +108,12 @@ internal sealed class WebWindow : Form
             await LoadPage(_environment!, _page, _root);
             await Ready.WaitAsync(TimeSpan.FromSeconds(20));
             IsAsleep = false;
+        }
+        catch
+        {
+            // The next try starts on a fresh view, or this one's handlers would be attached twice.
+            ReplaceView();
+            throw;
         }
         finally
         {

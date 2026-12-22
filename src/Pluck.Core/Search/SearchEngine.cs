@@ -251,10 +251,12 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
     private SearchResponse Browse(SearchRequest request, string[] tokens, CancellationToken cancel)
     {
         var parent = request.Parent!.TrimEnd('\\');
+        // "D:" alone means whatever folder is current on that drive, not the top of it.
+        var folder = parent.EndsWith(':') ? parent + "\\" : parent;
         var children = index.Snapshot().Where(e =>
             e.NameStart == parent.Length + 1 && e.Path.StartsWith(parent, StringComparison.OrdinalIgnoreCase)).ToList();
         // A folder found by searching the whole PC is not in the index, so read it from disk.
-        if (children.Count == 0) children = ReadFolder(parent);
+        if (children.Count == 0) children = ReadFolder(folder);
 
         List<Candidate> matches;
         int total;
@@ -271,14 +273,15 @@ public sealed class SearchEngine(FileIndex index, UsageBook usage, TimeProvider?
         }
 
         // The folder being browsed stays first so Enter can always pick it.
-        if (tokens.Length == 0 && request.Folders && Resolve(parent) is { } self)
+        if (tokens.Length == 0 && request.Folders && Resolve(folder) is { } self)
         {
             matches.Insert(0, ToCandidate(self, request));
             total++;
         }
 
         var groups = new List<SearchGroup>();
-        Add(groups, $"Inside {Path.GetFileName(parent)}", matches.Take(BrowseLimit), tokens);
+        var name = Path.GetFileName(parent);
+        Add(groups, $"Inside {(name.Length > 0 ? name : folder)}", matches.Take(BrowseLimit), tokens);
         return new SearchResponse(groups, total);
     }
 

@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using Pluck.Core.Dialogs;
 using Pluck.Core.History;
@@ -88,7 +87,8 @@ internal sealed class PanelController(
         try
         {
             // The empty panel shows at once, so the moment it takes to load again is visible rather than dead air.
-            if (window.IsAsleep) window.Reveal(Position(session), Native.ScaleOfMonitor(session.Handle), activate: false);
+            // It takes the keyboard now too, or keys pressed while it loads would go to the window behind.
+            if (window.IsAsleep) window.Reveal(Position(session), Native.ScaleOfMonitor(session.Handle), activate);
             if (!await Awake() || !Native.IsWindow(session.Handle)) return;
         }
         catch (Exception e)
@@ -258,7 +258,8 @@ internal sealed class PanelController(
                 Dismissed?.Invoke();
                 break;
             case "addFolder":
-                AddFolderRequested?.Invoke();
+                // The folder picker runs its own message loop, like a drag.
+                window.BeginInvoke(() => AddFolderRequested?.Invoke());
                 break;
             case "pin":
                 usage.TogglePin(message.GetProperty("path").GetString()!);
@@ -275,15 +276,13 @@ internal sealed class PanelController(
 
     private void CopyPaths(List<string> paths)
     {
-        try
+        var copied = ClipboardText.Set(string.Join(Environment.NewLine, paths));
+        window.Post(new
         {
-            Clipboard.SetText(string.Join(Environment.NewLine, paths));
-            window.Post(new { type = "notice", text = paths.Count == 1 ? "Path copied." : $"{paths.Count} paths copied." });
-        }
-        catch (ExternalException)
-        {
-            window.Post(new { type = "notice", text = "Another app is holding the clipboard. Try again." });
-        }
+            type = "notice",
+            text = !copied ? "Another app is holding the clipboard. Try again."
+                : paths.Count == 1 ? "Path copied." : $"{paths.Count} paths copied.",
+        });
     }
 
     private void Drag(DialogSession session, List<string> paths)

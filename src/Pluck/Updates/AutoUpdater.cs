@@ -52,6 +52,8 @@ internal sealed class AutoUpdater : IDisposable
     private async Task Tick()
     {
         _timer.Stop();
+        // Setup is often still closing when the new version starts, so its file can outlast the first clean up.
+        if (_downloaded is null && !_checking) Updater.CleanUp();
         if (_downloaded is null && _settings.AutoUpdate) await Check(askedFor: false);
         if (_downloaded is null) Schedule(Daily);
         else InstallWhenQuiet();
@@ -118,7 +120,19 @@ internal sealed class AutoUpdater : IDisposable
         _settings.UpdateTried = update.Version.ToString();
         _save();
         Log.Write($"Installing Pluck {update.Version}");
-        Updater.Install(update.Path);
+        try
+        {
+            Updater.Install(update.Path);
+        }
+        catch (System.ComponentModel.Win32Exception e)
+        {
+            // Antivirus can refuse to start an installer that is not code signed.
+            Log.Write($"Starting the installer failed: {e.Message}");
+            _tell($"Windows wouldn't start the Pluck {update.Version} installer. Check for updates in the tray menu tries again.");
+            _downloaded = null;
+            Schedule(Daily);
+            return;
+        }
         _exit();
     }
 

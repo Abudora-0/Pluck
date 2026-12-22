@@ -67,7 +67,8 @@ internal static class Thumbnails
             {
                 done.SetResult(Draw(path));
             }
-            catch (Exception e) when (e is COMException or IOException or UnauthorizedAccessException or ArgumentException or ExternalException)
+            // Anything escaping this thread would take Pluck down, over a picture.
+            catch (Exception)
             {
                 done.SetResult(null);
             }

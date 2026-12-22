@@ -581,6 +581,8 @@ function endRename(keep) {
 }
 
 function onKey(event) {
+  // While an input method is still composing a word, Enter and the arrows belong to it.
+  if (event.isComposing) return;
   if (!$('savingInput').hidden) {
     if (event.key === 'Enter' || event.key === 'Escape') {
       event.preventDefault();

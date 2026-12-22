@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffffff?style=flat-square&labelColor=000000" alt="Website"></a>
-  <img src="https://img.shields.io/badge/version-0.6.0-333333?style=flat-square&labelColor=000000" alt="Version 0.6.0">
+  <img src="https://img.shields.io/badge/version-0.6.1-333333?style=flat-square&labelColor=000000" alt="Version 0.6.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-333333?style=flat-square&labelColor=000000" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-10-333333?style=flat-square&labelColor=000000" alt=".NET 10">
   <img src="https://img.shields.io/badge/telemetry-none-333333?style=flat-square&labelColor=000000" alt="No telemetry">
@@ -27,9 +27,9 @@ Your files stay on your PC and there is no telemetry. The one thing Pluck does o
 
 | Build | Size | Needs |
 | --- | --- | --- |
-| [Installer](https://github.com/Abudora-0/Pluck/releases/download/v0.6.0/Pluck-Setup-0.6.0-win-x64.exe) | 68 MB | Nothing extra. Start here. |
-| [Standalone zip](https://github.com/Abudora-0/Pluck/releases/download/v0.6.0/Pluck-0.6.0-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
-| [Small zip](https://github.com/Abudora-0/Pluck/releases/download/v0.6.0/Pluck-0.6.0-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
+| [Installer](https://github.com/Abudora-0/Pluck/releases/download/v0.6.1/Pluck-Setup-0.6.1-win-x64.exe) | 68 MB | Nothing extra. Start here. |
+| [Standalone zip](https://github.com/Abudora-0/Pluck/releases/download/v0.6.1/Pluck-0.6.1-win-x64-standalone.zip) | 63 MB | Nothing extra. Portable. |
+| [Small zip](https://github.com/Abudora-0/Pluck/releases/download/v0.6.1/Pluck-0.6.1-win-x64.zip) | 2 MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Portable. |
 
 The installer puts Pluck in `%LOCALAPPDATA%\Programs\Pluck` for you only, so Windows does not ask for administrator rights. It adds a Start menu shortcut and an entry in Installed apps, and running it again updates Pluck and keeps your settings. To remove Pluck, use Installed apps, or run `Pluck.exe --uninstall` from the install folder. For a zip, unzip it anywhere and run `Pluck.exe`. You need Windows 10 or 11 (64-bit) and the Microsoft Edge WebView2 Runtime, which current Windows already has. The builds aren't code signed yet, so SmartScreen may stop you the first time. Choose More info, then Run anyway.
 

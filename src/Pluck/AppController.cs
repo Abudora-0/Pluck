@@ -342,7 +342,8 @@ internal sealed class AppController : ApplicationContext
         {
             var start = reveal
                 ? new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"")
-                : new ProcessStartInfo(path) { UseShellExecute = true };
+                // As from File Explorer, a script or program starts in its own folder, not in Pluck's.
+                : new ProcessStartInfo(path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(path) ?? path };
             Process.Start(start)?.Dispose();
             Log.Write($"{(reveal ? "Showed" : "Opened")} {path}");
             _usage.Record(path, session.Info.ProcessName, PickAction.Open, DateTime.UtcNow);
@@ -424,8 +425,8 @@ internal sealed class AppController : ApplicationContext
 
             if (result == FillResult.Failed)
             {
-                Clipboard.SetText(text);
-                _tray.Toast("Couldn't fill the dialog. The path is on your clipboard.");
+                _tray.Toast(ClipboardText.Set(text) ? "Couldn't fill the dialog. The path is on your clipboard."
+                    : "Couldn't fill the dialog.");
                 return;
             }
 
@@ -451,8 +452,8 @@ internal sealed class AppController : ApplicationContext
             Log.Write($"Fill of {paths.Count} files in {session.Info.ProcessName}: {result}");
             if (result == FillResult.Failed)
             {
-                Clipboard.SetText(text);
-                _tray.Toast("Couldn't fill the dialog. The paths are on your clipboard.");
+                _tray.Toast(ClipboardText.Set(text) ? "Couldn't fill the dialog. The paths are on your clipboard."
+                    : "Couldn't fill the dialog.");
                 return;
             }
             foreach (var path in paths) _usage.Record(path, session.Info.ProcessName, PickAction.Open, DateTime.UtcNow);

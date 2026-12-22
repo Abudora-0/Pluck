@@ -32,6 +32,19 @@ public sealed class SearchEngineTests : IDisposable
         _temp.Dispose();
     }
 
+    [Fact]
+    public void Browsing_the_top_of_a_drive_reads_the_drive_itself()
+    {
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var drive = System.IO.Path.GetPathRoot(windows)!;
+
+        var response = _engine.Search(new SearchRequest("", "app.exe") { Folders = true, Parent = drive.TrimEnd('\\') });
+
+        var paths = response.Groups.Single().Hits.Select(h => h.Entry.Path).ToList();
+        Assert.Equal(drive, paths[0]);
+        Assert.Contains(windows, paths, StringComparer.OrdinalIgnoreCase);
+    }
+
     private string Add(string relative, bool folder = false)
     {
         var path = $@"{Root}\{relative}";
