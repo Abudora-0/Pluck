@@ -108,6 +108,10 @@ It reads the selection from the front Explorer window. With several tabs open it
 
 ## How it works
 
+<p align="center">
+  <img src="assets/how-it-works.svg" alt="Pluck sees a file dialog open, docks a search panel beside it, finds the file from its index, and fills in the dialog.">
+</p>
+
 Pluck listens for new windows with `SetWinEventHook`. Anything with the class `#32770` gets a closer look through UI Automation, and it counts as a file dialog if it has a file name box and an Open, Save or Select Folder button.
 
 To fill the dialog, Pluck writes the path through UI Automation and presses the default button. If that fails it types the path instead, and if typing fails too it copies the path to the clipboard and tells you.

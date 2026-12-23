@@ -40,6 +40,10 @@
 
 ## यह कैसे काम करता है
 
+<p align="center">
+  <img src="../../assets/how-it-works.svg" alt="Pluck: यह कैसे काम करता है">
+</p>
+
 1. Pluck शुरू में Desktop, Documents और Downloads की सूची बनाता है।
 2. डायलॉग खुलते ही पैनल उसके साथ आ जाता है।
 3. Enter दबाने पर Pluck फ़ाइल का पथ नाम वाले बॉक्स में लिखकर पुष्टि कर देता है।

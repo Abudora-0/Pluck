@@ -40,6 +40,10 @@
 
 ## 工作原理
 
+<p align="center">
+  <img src="../../assets/how-it-works.svg" alt="Pluck: 工作原理">
+</p>
+
 1. Pluck 首次启动时会索引桌面、文档和下载文件夹。
 2. 对话框一打开，面板就出现在旁边。
 3. 按 Enter 后，Pluck 把路径写入文件名框并确认。

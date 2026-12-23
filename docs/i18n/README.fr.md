@@ -40,6 +40,10 @@ Quand une application demande un fichier, Pluck affiche un panneau de recherche 
 
 ## Comment ça marche
 
+<p align="center">
+  <img src="../../assets/how-it-works.svg" alt="Pluck: Comment ça marche">
+</p>
+
 1. Au départ, Pluck indexe Bureau, Documents et Téléchargements.
 2. Dès qu'une fenêtre de fichier s'ouvre, le panneau apparaît à côté.
 3. Avec Entrée, Pluck écrit le chemin dans le champ du nom et valide.

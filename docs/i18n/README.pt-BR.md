@@ -40,6 +40,10 @@ Quando um aplicativo pede um arquivo, o Pluck mostra um painel de busca ao lado.
 
 ## Como funciona
 
+<p align="center">
+  <img src="../../assets/how-it-works.svg" alt="Pluck: Como funciona">
+</p>
+
 1. No início, o Pluck indexa Área de Trabalho, Documentos e Downloads.
 2. Assim que uma janela de arquivo abre, o painel aparece ao lado.
 3. Com Enter, o Pluck escreve o caminho no campo de nome e confirma.

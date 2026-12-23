@@ -40,6 +40,10 @@ Cuando una aplicación pide un archivo, Pluck muestra al lado un panel de búsqu
 
 ## Cómo funciona
 
+<p align="center">
+  <img src="../../assets/how-it-works.svg" alt="Pluck: Cómo funciona">
+</p>
+
 1. Al empezar, Pluck indexa Escritorio, Documentos y Descargas.
 2. En cuanto se abre un diálogo, el panel aparece a su lado.
 3. Con Intro, Pluck escribe la ruta en el cuadro del nombre y confirma.
