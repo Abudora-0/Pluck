@@ -1084,7 +1084,7 @@ kbd {
 }
 
 @media (max-width: 700px) {
-  nav a:not(.button) {
+  nav a:not(.button, .keep) {
     display: none;
   }
   .finder {

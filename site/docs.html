@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pluck docs</title>
+  <meta name="description" content="How to use Pluck: opening, saving and moving files, every shortcut, settings and fixes." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs.css" />
+</head>
+<body class="docs-page">
+<header class="top wrap">
+    <a class="brand" href="/">
+      <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="9" width="28" height="8" rx="4" fill="#6a6a6a"/>
+        <rect x="14" y="20" width="30" height="8" rx="4" fill="#fff"/>
+        <rect x="4" y="31" width="22" height="8" rx="4" fill="#6a6a6a"/>
+      </svg>
+      <span>Pluck</span>
+    </a>
+    <nav>
+      <a href="/#features">Features</a>
+      <a href="/#keys">Keys</a>
+      <a href="/#privacy">Privacy</a>
+      <a class="keep" href="/docs" aria-current="page">Docs</a>
+      <a href="https://github.com/Abudora-0/Pluck">GitHub</a>
+      <a class="button small" href="/download">Download</a>
+    </nav>
+  </header>
+
+<main class="docs">
+  <nav class="docs-toc" aria-label="On this page">
+    <ul>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#open-a-file">Open a file</a></li>
+      <li><a href="#save-a-file">Save a file</a></li>
+      <li><a href="#move-or-copy-files">Move or copy files</a></li>
+      <li><a href="#open-anything">Open anything</a></li>
+      <li><a href="#all-shortcuts">All shortcuts</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#remove-pluck">Remove Pluck</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+    </ul>
+  </nav>
+  <article class="docs-body">
+    <h1>Pluck docs</h1>
+    <div class="docs-lead"><p>Pluck puts a search panel next to every Windows Open and Save dialog. Type part of a name, press Enter, and the file is chosen. This page covers opening, saving, moving files, every shortcut, and the settings.</p>
+</div>
+<section id="install">
+<h2>Install</h2>
+<div class="docs-table"><table>
+<thead><tr><th scope="col">Download</th><th scope="col">Size</th><th scope="col">Choose it if</th></tr></thead>
+<tbody>
+<tr><td><a href="/download">Installer</a></td><td>68 MB</td><td>You are not sure. It updates itself and needs no administrator rights.</td></tr>
+<tr><td><a href="/download/standalone">Standalone zip</a></td><td>63 MB</td><td>You want a portable copy with everything included.</td></tr>
+<tr><td><a href="/download/small">Small zip</a></td><td>2 MB</td><td>You already have the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 Desktop Runtime</a>.</td></tr>
+</tbody>
+</table></div>
+<p>If SmartScreen appears, choose <strong>More info</strong>, then <strong>Run anyway</strong>. The files are not code signed yet. Pluck needs 64-bit Windows 10 or 11.</p>
+<p>It lives in the tray. On first start it indexes Desktop, Documents and Downloads. Right click the tray icon and open <strong>Settings</strong> to add folders.</p>
+</section>
+<section id="open-a-file">
+<h2>Open a file</h2>
+<p>Open any file dialog. The panel appears beside it with your recent files.</p>
+<ol>
+<li>Type part of the name. Small mistakes are fine.</li>
+<li>Move with <kbd>↑</kbd> and <kbd>↓</kbd>.</li>
+<li>Press <kbd>Enter</kbd>. Pluck fills in the dialog and confirms it.</li>
+</ol>
+<p>If the file is not found, press <kbd>Ctrl</kbd> <kbd>E</kbd> to search every drive in the PC.</p>
+<h3 id="open-a-file-several-files">Several files</h3>
+<p>If the app accepts more than one file, mark each with <kbd>Ctrl</kbd> <kbd>M</kbd> and press <kbd>Enter</kbd>. They have to be in the same folder.</p>
+<h3 id="open-a-file-something-you-just-downloaded">Something you just downloaded</h3>
+<p>Press <kbd>Ctrl</kbd> <kbd>T</kbd> to show only files from today, again for this week, and once more for everything.</p>
+</section>
+<section id="save-a-file">
+<h2>Save a file</h2>
+<p>In a Save dialog, Pluck looks for folders. Type part of the folder name and press <kbd>Enter</kbd> to save there. You can change the file name first. If the dialog has no name yet, Pluck goes to the folder and leaves the name to you.</p>
+<p>Pin a folder you use often with <kbd>Ctrl</kbd> <kbd>P</kbd>.</p>
+</section>
+<section id="move-or-copy-files">
+<h2>Move or copy files</h2>
+<ol>
+<li>Select files in File Explorer and press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>M</kbd>.</li>
+<li>Search for the folder.</li>
+<li>Press <kbd>Enter</kbd> to move, or <kbd>Ctrl</kbd> <kbd>Enter</kbd> to copy.</li>
+</ol>
+<p>Windows does the work, so <kbd>Ctrl</kbd> <kbd>Z</kbd> in Explorer undoes a move. Settings can also add an entry to the right-click menu.</p>
+</section>
+<section id="open-anything">
+<h2>Open anything</h2>
+<p>Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>O</kbd> anywhere. Search, then press <kbd>Enter</kbd> to open the file or folder, or <kbd>Ctrl</kbd> <kbd>Enter</kbd> to show it in Explorer.</p>
+<p>You can also drag a result into a chat or an upload box. It is always copied.</p>
+</section>
+<section id="all-shortcuts">
+<h2>All shortcuts</h2>
+<div class="docs-table"><table>
+<thead><tr><th scope="col">Key</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl</kbd> <kbd>Space</kbd></td><td>Bring the panel back beside a dialog, or hide it</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Pick the file, or save into the folder</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Go to the folder of the file without picking it</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>Switch between files and folders</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>E</kbd></td><td>Search every drive in the PC</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>T</kbd></td><td>Today, this week, everything</td></tr>
+<tr><td><kbd>→</kbd></td><td>Open the selected folder</td></tr>
+<tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>Look inside a folder, or at the files next to a file</td></tr>
+<tr><td><kbd>←</kbd> on an empty search</td><td>Leave the folder</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>M</kbd></td><td>Mark a file</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>P</kbd></td><td>Pin or unpin a folder</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>N</kbd></td><td>Add a folder to the index</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd></td><td>Copy the path</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Close the panel</td></tr>
+</tbody>
+</table></div>
+</section>
+<section id="settings">
+<h2>Settings</h2>
+<p>Choose which folders are indexed, which apps Pluck should leave alone, the global shortcuts, and one of three themes: Black and white, Indigo or Light.</p>
+<h3 id="settings-updates">Updates</h3>
+<p>The installed version looks for updates once a day and installs them when no dialog is open. It accepts only files signed by the author. You can turn this off in Settings. A zip copy only tells you about new versions.</p>
+</section>
+<section id="remove-pluck">
+<h2>Remove Pluck</h2>
+<p>Use <strong>Installed apps</strong> in Windows. If you used a zip, quit Pluck and delete its folder. The index and settings are in <code>%LOCALAPPDATA%\Pluck</code>.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<h3 id="troubleshooting-the-panel-does-not-appear">The panel does not appear</h3>
+<p>Press <kbd>Ctrl</kbd> <kbd>Space</kbd>. If nothing happens, the app may use its own file window instead of the Windows one, and Pluck cannot help there. Also check the list of excluded apps in Settings.</p>
+<h3 id="troubleshooting-pluck-says-an-app-runs-as-administrator">Pluck says an app runs as administrator</h3>
+<p>Windows does not let Pluck work with those apps. Start Pluck as administrator too if you need it.</p>
+<h3 id="troubleshooting-a-file-is-missing-from-the-results">A file is missing from the results</h3>
+<p>Its folder may not be indexed. Press <kbd>Ctrl</kbd> <kbd>N</kbd> to add it. Network and cloud drives cannot be indexed.</p>
+<h3 id="troubleshooting-the-first-dialog-is-slow">The first dialog is slow</h3>
+<p>After two minutes without a dialog Pluck frees most of its memory. The next dialog takes 3 to 5 seconds to show results, and after that it is fast again.</p>
+<h3 id="troubleshooting-something-else">Something else</h3>
+<p>Choose <strong>Open log</strong> in the tray menu to see what Pluck noticed, then <a href="https://github.com/Abudora-0/Pluck/issues">open an issue</a>. The log can contain file names, so check it before you share it.</p>
+</section>
+  </article>
+</main>
+
+<footer class="foot">
+    <svg class="strings" id="strings" aria-hidden="true">
+      <path/><path/><path/>
+    </svg>
+
+    <div class="foot-links wrap">
+      <p class="sign">Go on, pluck a string. Then go find your file.</p>
+      <div>
+        <h4>Get it</h4>
+        <a href="/download">Installer</a>
+        <a href="/#download">Portable zips</a>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <a href="https://github.com/Abudora-0/Pluck">Source code</a>
+        <a href="https://github.com/Abudora-0/Pluck/issues">Report a problem</a>
+        <a href="/docs" aria-current="page">Docs</a>
+        <a href="/docs#troubleshooting">Troubleshooting</a>
+      </div>
+      <div>
+        <h4>Small print</h4>
+        <a href="https://github.com/Abudora-0/Pluck/blob/main/LICENSE">MIT license</a>
+        <a href="/fonts/LICENSES.txt">Font licences</a>
+        <a href="/#privacy">Privacy</a>
+      </div>
+    </div>
+
+    <div class="wordmark" aria-hidden="true"><span>P</span><span>l</span><span>u</span><span>c</span><span>k</span></div>
+
+    <div class="foot-end wrap">
+      <span>Pluck 0.6.1 for Windows 10 and 11</span>
+      <a href="/#">Back to the top</a>
+    </div>
+  </footer>
+  <script src="/strings.js" type="module"></script>
+</body>
+</html>
