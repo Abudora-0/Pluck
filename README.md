@@ -13,8 +13,20 @@
 
 <p align="center">
   <a href="https://pluck-ochre.vercel.app">Website and live demo</a> ·
-  <a href="https://pluck-ochre.vercel.app/#download">Download</a> ·
+  <a href="https://pluck-ochre.vercel.app/download">Download</a> ·
+  <a href="https://pluck-ochre.vercel.app/docs">Docs</a> ·
   <a href="https://github.com/Abudora-0/Pluck/releases">Releases</a>
+</p>
+
+<p align="center">
+  <b>English</b> |
+  <a href="docs/i18n/README.ur.md">اردو</a> |
+  <a href="docs/i18n/README.hi.md">हिन्दी</a> |
+  <a href="docs/i18n/README.es.md">Español</a> |
+  <a href="docs/i18n/README.zh-CN.md">简体中文</a> |
+  <a href="docs/i18n/README.ar.md">العربية</a> |
+  <a href="docs/i18n/README.fr.md">Français</a> |
+  <a href="docs/i18n/README.pt-BR.md">Português</a>
 </p>
 
 Pluck is a small Windows tray app that saves you the folder hunt when another app asks for a file. It puts a search panel next to any Open, Save or Select Folder dialog. Type part of a name, press Enter, and Pluck writes the path into the dialog's file name box and confirms it.
@@ -161,7 +173,8 @@ dotnet publish src/Pluck -c Release -r win-x64 --self-contained false -o publish
 The release script builds all three downloads for the version in `Directory.Build.props` into `dist`, prints their sizes and SHA-256, and writes the winget manifest to `packaging/winget`.
 
 ```powershell
-.\scriptselease.ps1
+.\scripts
+elease.ps1
 ```
 
 The script also signs the installer with the update key, and the `.sig` file it writes has to be attached to the GitHub release next to the installer, or installed copies will not take the release. The key lives in `%USERPROFILE%\.pluck\update-key.pem`, outside the repository. Back it up: without it, no new release can reach the copies already installed. A fork makes its own with `dotnet run scripts/sign-update.cs -- --new-key` and puts the public half in `src/Pluck/Updates/Updater.cs`.
@@ -202,6 +215,10 @@ Vercel deploys `site` on every push to `main`. The page links straight to the fi
 ## Privacy
 
 Pluck sends no telemetry and has no accounts. It goes online only to look for updates: it asks GitHub for the latest release and downloads it from there. As with any web request, GitHub sees your IP address, and the request says which Pluck version is asking. Nothing about your files is sent, and turning automatic updates off stops the daily check. Your index, history and settings stay in `%LOCALAPPDATA%\Pluck` and leave your PC only if you copy them yourself. The website has no analytics or cookies.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to send one, and the [code of conduct](CODE_OF_CONDUCT.md) applies to everyone taking part. Please report security problems the way [SECURITY.md](SECURITY.md) describes.
 
 ## License
 
