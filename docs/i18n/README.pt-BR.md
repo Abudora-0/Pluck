@@ -15,7 +15,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.6.1-333333?style=flat-square&labelColor=000000" alt="">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-333333?style=flat-square&labelColor=000000" alt="">
-  <img src="https://img.shields.io/badge/license-MIT-333333?style=flat-square&labelColor=000000" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-333333?style=flat-square&labelColor=000000" alt="">
 </p>
 
 <p align="center">
@@ -58,4 +58,4 @@ A versão instalada se atualiza sozinha. Dá para desligar nas configurações.
 
 - Esta é uma versão curta. O [README em inglês](../../README.md) traz todos os detalhes e como compilar.
 - Relatos de erros e ideias são bem-vindos: [CONTRIBUTING](../../CONTRIBUTING.md)
-- Licença: [MIT](../../LICENSE)
+- Licença: [PolyForm Noncommercial 1.0.0](../../LICENSE) (somente uso não comercial)

@@ -116,7 +116,7 @@ Publisher: Abudora
 PublisherUrl: https://github.com/Abudora-0
 PackageName: Pluck
 PackageUrl: https://pluck-ochre.vercel.app
-License: MIT
+License: PolyForm-Noncommercial-1.0.0
 LicenseUrl: https://github.com/Abudora-0/Pluck/blob/main/LICENSE
 PrivacyUrl: https://pluck-ochre.vercel.app/#privacy
 ShortDescription: Search beside every Open and Save dialog.

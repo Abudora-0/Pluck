@@ -17,7 +17,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.6.1-333333?style=flat-square&labelColor=000000" alt="">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-333333?style=flat-square&labelColor=000000" alt="">
-  <img src="https://img.shields.io/badge/license-MIT-333333?style=flat-square&labelColor=000000" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-333333?style=flat-square&labelColor=000000" alt="">
 </p>
 
 <p align="center">
@@ -60,6 +60,6 @@
 
 - هذه نسخة مختصرة. تجد كل التفاصيل وطريقة البناء من المصدر في [README بالإنجليزية](../../README.md).
 - نرحب ببلاغات الأخطاء والأفكار: [CONTRIBUTING](../../CONTRIBUTING.md)
-- الرخصة: [MIT](../../LICENSE)
+- الرخصة: [PolyForm Noncommercial 1.0.0](../../LICENSE) (للاستخدام غير التجاري فقط)
 
 </div>

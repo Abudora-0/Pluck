@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-333333?style=flat-square&labelColor=000000" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-10-333333?style=flat-square&labelColor=000000" alt=".NET 10">
   <img src="https://img.shields.io/badge/telemetry-none-333333?style=flat-square&labelColor=000000" alt="No telemetry">
-  <img src="https://img.shields.io/badge/license-MIT-333333?style=flat-square&labelColor=000000" alt="MIT license">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-333333?style=flat-square&labelColor=000000" alt="PolyForm Noncommercial license">
 </p>
 
 <p align="center">
@@ -226,7 +226,7 @@ Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING
 
 ## License
 
-Pluck is released under the [MIT license](LICENSE).
+Pluck is released under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can use, change and share it for free for noncommercial purposes. Selling it or using it commercially is not allowed.
 
 ## Fonts
 
