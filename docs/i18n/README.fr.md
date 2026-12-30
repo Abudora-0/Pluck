@@ -7,9 +7,9 @@
 <p align="center">Une recherche de fichiers rapide à côté de chaque fenêtre Ouvrir et Enregistrer.</p>
 
 <p align="center">
-  <a href="https://pluck-ochre.vercel.app">Site web</a> |
-  <a href="https://pluck-ochre.vercel.app/download">Télécharger</a> |
-  <a href="https://pluck-ochre.vercel.app/docs">Guide</a>
+  <a href="https://pluckfile.vercel.app">Site web</a> |
+  <a href="https://pluckfile.vercel.app/download">Télécharger</a> |
+  <a href="https://pluckfile.vercel.app/docs">Guide</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Quand une application demande un fichier, Pluck affiche un panneau de recherche 
 
 ## Installation
 
-[Téléchargez l'installateur et ouvrez-le](https://pluck-ochre.vercel.app/download). Le fichier n'est pas signé, donc Windows SmartScreen peut vous avertir la première fois. Choisissez **Informations complémentaires**, puis **Exécuter quand même**.
+[Téléchargez l'installateur et ouvrez-le](https://pluckfile.vercel.app/download). Le fichier n'est pas signé, donc Windows SmartScreen peut vous avertir la première fois. Choisissez **Informations complémentaires**, puis **Exécuter quand même**.
 
 La version installée se met à jour seule. Cela se désactive dans les réglages.
 

@@ -7,9 +7,9 @@
 <p align="center">Busca rápida de arquivos ao lado de cada janela Abrir e Salvar.</p>
 
 <p align="center">
-  <a href="https://pluck-ochre.vercel.app">Site</a> |
-  <a href="https://pluck-ochre.vercel.app/download">Baixar</a> |
-  <a href="https://pluck-ochre.vercel.app/docs">Guia</a>
+  <a href="https://pluckfile.vercel.app">Site</a> |
+  <a href="https://pluckfile.vercel.app/download">Baixar</a> |
+  <a href="https://pluckfile.vercel.app/docs">Guia</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Quando um aplicativo pede um arquivo, o Pluck mostra um painel de busca ao lado.
 
 ## Instalação
 
-[Baixe o instalador e abra](https://pluck-ochre.vercel.app/download). O arquivo não é assinado, então o Windows SmartScreen pode avisar na primeira vez. Escolha **Mais informações** e depois **Executar assim mesmo**.
+[Baixe o instalador e abra](https://pluckfile.vercel.app/download). O arquivo não é assinado, então o Windows SmartScreen pode avisar na primeira vez. Escolha **Mais informações** e depois **Executar assim mesmo**.
 
 A versão instalada se atualiza sozinha. Dá para desligar nas configurações.
 

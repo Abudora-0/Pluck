@@ -9,9 +9,9 @@
 <p align="center">بحث سريع عن الملفات بجانب كل نافذة فتح أو حفظ.</p>
 
 <p align="center">
-  <a href="https://pluck-ochre.vercel.app">الموقع</a> |
-  <a href="https://pluck-ochre.vercel.app/download">تنزيل</a> |
-  <a href="https://pluck-ochre.vercel.app/docs">الدليل</a>
+  <a href="https://pluckfile.vercel.app">الموقع</a> |
+  <a href="https://pluckfile.vercel.app/download">تنزيل</a> |
+  <a href="https://pluckfile.vercel.app/docs">الدليل</a>
 </p>
 
 <p align="center">
@@ -52,7 +52,7 @@
 
 ## التثبيت
 
-‏[نزّل ملف التثبيت وشغّله](https://pluck-ochre.vercel.app/download). الملف غير موقّع رقميًا، لذلك قد يحذّرك Windows SmartScreen في المرة الأولى. اختر **مزيد من المعلومات** ثم **التشغيل على أي حال**.
+‏[نزّل ملف التثبيت وشغّله](https://pluckfile.vercel.app/download). الملف غير موقّع رقميًا، لذلك قد يحذّرك Windows SmartScreen في المرة الأولى. اختر **مزيد من المعلومات** ثم **التشغيل على أي حال**.
 
 النسخة المثبتة تحدّث نفسها، ويمكن إيقاف ذلك من الإعدادات.
 

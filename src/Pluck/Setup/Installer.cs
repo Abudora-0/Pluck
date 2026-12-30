@@ -16,7 +16,7 @@ internal sealed record InstalledCopy(string Directory, string Version);
 internal static class Installer
 {
     public const string ExeName = "Pluck.exe";
-    public const string Site = "https://pluck-ochre.vercel.app";
+    public const string Site = "https://pluckfile.vercel.app";
 
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Pluck";
     private const string Payload = "payload.zip";

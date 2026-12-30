@@ -31,7 +31,7 @@ function Sign([string]$file) {
         Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
     if (-not $signtool) { throw 'signtool.exe was not found. Install the signing tools from the Windows SDK.' }
     $timestamp = if ($env:PLUCK_SIGN_TIMESTAMP) { $env:PLUCK_SIGN_TIMESTAMP } else { 'http://timestamp.digicert.com' }
-    & $signtool.FullName sign /sha1 $thumbprint /fd SHA256 /tr $timestamp /td SHA256 /d Pluck /du https://pluck-ochre.vercel.app $file
+    & $signtool.FullName sign /sha1 $thumbprint /fd SHA256 /tr $timestamp /td SHA256 /d Pluck /du https://pluckfile.vercel.app $file
     if ($LASTEXITCODE) { throw "Signing $file failed" }
     $status = (Get-AuthenticodeSignature $file).Status
     if ($status -ne 'Valid') { throw "The signature on $file is $status" }
@@ -115,10 +115,10 @@ PackageLocale: en-US
 Publisher: Abudora
 PublisherUrl: https://github.com/Abudora-0
 PackageName: Pluck
-PackageUrl: https://pluck-ochre.vercel.app
+PackageUrl: https://pluckfile.vercel.app
 License: PolyForm-Noncommercial-1.0.0
 LicenseUrl: https://github.com/Abudora-0/Pluck/blob/main/LICENSE
-PrivacyUrl: https://pluck-ochre.vercel.app/#privacy
+PrivacyUrl: https://pluckfile.vercel.app/#privacy
 ShortDescription: Search beside every Open and Save dialog.
 Description: Pluck sits in the tray and shows a search panel beside Open, Save and Select Folder dialogs, so you can find a file or folder by name and pick it with Enter. Everything stays on your PC.
 Tags:

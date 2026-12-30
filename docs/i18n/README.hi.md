@@ -7,9 +7,9 @@
 <p align="center">हर Open और Save डायलॉग के साथ तेज़ फ़ाइल खोज।</p>
 
 <p align="center">
-  <a href="https://pluck-ochre.vercel.app">वेबसाइट</a> |
-  <a href="https://pluck-ochre.vercel.app/download">डाउनलोड</a> |
-  <a href="https://pluck-ochre.vercel.app/docs">गाइड</a>
+  <a href="https://pluckfile.vercel.app">वेबसाइट</a> |
+  <a href="https://pluckfile.vercel.app/download">डाउनलोड</a> |
+  <a href="https://pluckfile.vercel.app/docs">गाइड</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@
 
 ## इंस्टॉल करना
 
-[इंस्टॉलर डाउनलोड करें और चलाएँ](https://pluck-ochre.vercel.app/download)। फ़ाइल पर डिजिटल हस्ताक्षर नहीं हैं, इसलिए पहली बार Windows SmartScreen चेतावनी दे सकता है। **More info** और फिर **Run anyway** चुनें।
+[इंस्टॉलर डाउनलोड करें और चलाएँ](https://pluckfile.vercel.app/download)। फ़ाइल पर डिजिटल हस्ताक्षर नहीं हैं, इसलिए पहली बार Windows SmartScreen चेतावनी दे सकता है। **More info** और फिर **Run anyway** चुनें।
 
 इंस्टॉल किया हुआ Pluck खुद अपडेट होता है। इसे सेटिंग में बंद कर सकते हैं।
 

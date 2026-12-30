@@ -7,9 +7,9 @@
 <p align="center">在每个“打开”和“保存”对话框旁快速搜索文件。</p>
 
 <p align="center">
-  <a href="https://pluck-ochre.vercel.app">网站</a> |
-  <a href="https://pluck-ochre.vercel.app/download">下载</a> |
-  <a href="https://pluck-ochre.vercel.app/docs">使用指南</a>
+  <a href="https://pluckfile.vercel.app">网站</a> |
+  <a href="https://pluckfile.vercel.app/download">下载</a> |
+  <a href="https://pluckfile.vercel.app/docs">使用指南</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@
 
 ## 安装
 
-[下载安装程序并运行](https://pluck-ochre.vercel.app/download)。安装程序没有代码签名，首次运行时 Windows SmartScreen 可能会提示。请选择**更多信息**，再选择**仍要运行**。
+[下载安装程序并运行](https://pluckfile.vercel.app/download)。安装程序没有代码签名，首次运行时 Windows SmartScreen 可能会提示。请选择**更多信息**，再选择**仍要运行**。
 
 安装版会自动更新，可以在设置中关闭。
 

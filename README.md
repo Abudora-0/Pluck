@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pluck-ochre.vercel.app"><img src="https://img.shields.io/badge/website-pluck--ochre.vercel.app-ffffff?style=flat-square&labelColor=000000" alt="Website"></a>
+  <a href="https://pluckfile.vercel.app"><img src="https://img.shields.io/badge/website-pluckfile.vercel.app-ffffff?style=flat-square&labelColor=000000" alt="Website"></a>
   <img src="https://img.shields.io/badge/version-0.6.1-333333?style=flat-square&labelColor=000000" alt="Version 0.6.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-333333?style=flat-square&labelColor=000000" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-10-333333?style=flat-square&labelColor=000000" alt=".NET 10">
@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <a href="https://pluck-ochre.vercel.app">Website and live demo</a> ·
-  <a href="https://pluck-ochre.vercel.app/download">Download</a> ·
-  <a href="https://pluck-ochre.vercel.app/docs">Docs</a> ·
+  <a href="https://pluckfile.vercel.app">Website and live demo</a> ·
+  <a href="https://pluckfile.vercel.app/download">Download</a> ·
+  <a href="https://pluckfile.vercel.app/docs">Docs</a> ·
   <a href="https://github.com/Abudora-0/Pluck/releases">Releases</a>
 </p>
 
